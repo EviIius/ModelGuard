@@ -1,0 +1,67 @@
+# SR 11-7-Inspired Model Risk Management Governance Policy
+policy_version: "1.0.0"
+framework: "SR 11-7 / Internal MRM NLP Validation Standard"
+
+gates:
+  out_of_time_macro_f1:
+    description: "Champion out-of-time Macro-F1 performance"
+    direction: "higher_is_better"
+    green_min: 0.72
+    amber_min: 0.65
+    remediation: "Re-evaluate feature representation, class imbalance weighting, or taxonomy consolidation."
+
+  baseline_lift_macro_f1:
+    description: "Champion Macro-F1 lift over TF-IDF Logistic Regression baseline"
+    direction: "higher_is_better"
+    green_min: 0.005
+    amber_min: -0.005
+    remediation: "If complex challenger fails to outperform interpretable baseline, default to simpler baseline per parsimony principle."
+
+  expected_calibration_error:
+    description: "Post-calibration Expected Calibration Error (ECE) on out-of-time test split"
+    direction: "lower_is_better"
+    green_max: 0.045
+    amber_max: 0.080
+    remediation: "Refit temperature or isotonic calibrator on a more recent temporal calibration cohort."
+
+  conformal_coverage_error:
+    description: "Absolute gap between empirical conformal set coverage and nominal (1 - alpha)"
+    direction: "lower_is_better"
+    green_max: 0.035
+    amber_max: 0.060
+    remediation: "Temporal distribution shift may violate exchangeability; trigger adaptive conformal recalibration."
+
+  max_slice_f1_gap:
+    description: "Maximum Macro-F1 shortfall of any operational slice vs. overall test Macro-F1"
+    direction: "lower_is_better"
+    green_max: 0.080
+    amber_max: 0.140
+    remediation: "Audit underperforming slice (channel/length/region), inspect label noise, and consider routing overrides."
+
+  perturbation_flip_rate:
+    description: "Worst-case prediction flip rate across typo, case, and redaction-masking stress tests"
+    direction: "lower_is_better"
+    green_max: 0.080
+    amber_max: 0.150
+    remediation: "Regularize lexical features or strip spurious redaction/formatting tokens before training."
+
+  max_feature_psi:
+    description: "Peak Population Stability Index (PSI) across structural input features in monitoring cohorts"
+    direction: "lower_is_better"
+    green_max: 0.10
+    amber_max: 0.25
+    remediation: "Investigate upstream intake channel or CFPB narrative length/redaction policy changes."
+
+  max_embedding_drift:
+    description: "Peak semantic embedding centroid cosine drift across monitoring cohorts"
+    direction: "lower_is_better"
+    green_max: 0.04
+    amber_max: 0.08
+    remediation: "Review emerging complaint themes for novel financial products/scams and schedule model refresh."
+
+  rolling_f1_degradation:
+    description: "Maximum drop in monthly monitoring Macro-F1 relative to out-of-time test baseline"
+    direction: "lower_is_better"
+    green_max: 0.04
+    amber_max: 0.08
+    remediation: "Initiate out-of-cycle retraining and tighten human-review abstention floor."

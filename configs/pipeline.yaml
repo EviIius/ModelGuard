@@ -1,0 +1,60 @@
+project:
+  name: ModelGuard
+  version: "0.1.0"
+  random_seed: 42
+
+data:
+  source: cfpb_hf_parquet
+  hf_dataset: "Mouwiya/cfpb-consumer-complaints"
+  hf_shard_stride: 2
+  api_url: "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/"
+  raw_cache_path: "data/raw/cfpb_complaints.parquet"
+  processed_dir: "data/processed"
+  start_month: "2023-01"
+  end_month: "2026-05"
+  samples_per_month: 200
+  min_narrative_chars: 40
+  min_class_samples: 120
+  # Canonical taxonomy consolidation for CFPB product names across 2023-2026
+  product_mapping:
+    "Credit reporting or other personal consumer reports": "Credit Reporting"
+    "Credit reporting, credit repair services, or other personal consumer reports": "Credit Reporting"
+    "Debt collection": "Debt Collection"
+    "Credit card": "Credit Card"
+    "Credit card or prepaid card": "Credit Card"
+    "Checking or savings account": "Checking & Savings"
+    "Mortgage": "Mortgage"
+    "Money transfer, virtual currency, or money service": "Money Transfers & P2P"
+    "Student loan": "Consumer & Student Loans"
+    "Vehicle loan or lease": "Consumer & Student Loans"
+    "Payday loan, title loan, personal loan, or advance loan": "Consumer & Student Loans"
+    "Payday loan, title loan, or personal loan": "Consumer & Student Loans"
+    "Debt or credit management": "Debt Collection"
+
+splits:
+  train_start: "2023-01-01"
+  train_end: "2024-06-30"
+  calibration_start: "2024-07-01"
+  calibration_end: "2024-12-31"
+  test_start: "2025-01-01"
+  test_end: "2025-06-30"
+  monitor_start: "2025-07-01"
+  monitor_end: "2026-05-31"
+
+modeling:
+  embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+  embedding_cache_dir: "artifacts/embeddings"
+  tfidf_max_features_word: 25000
+  tfidf_max_features_char: 15000
+  conformal_alpha: 0.10
+  abstention_confidence_floor: 0.55
+  ood_distance_percentile: 99.0
+  mlflow_tracking_uri: "sqlite:///artifacts/mlflow.db"
+  mlflow_experiment_name: "modelguard-cfpb-nlp"
+  champion_dir: "artifacts/champion"
+  validation_bundle_path: "artifacts/validation_bundle.json"
+  frontend_bundle_path: "frontend/public/validation_bundle.json"
+  reports_dir: "reports"
+  stress_test_sample_size: 400
+  llm_audit_sample_size: 100
+  n_emerging_topics: 10
