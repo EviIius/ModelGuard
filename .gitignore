@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+
+# Data & runtime artifacts (reproducible via pipeline)
+data/raw/
+data/processed/
+artifacts/mlruns/
+artifacts/embeddings/
+artifacts/champion/
+mlruns/
+*.db
+*.sqlite
+
+# Keep curated validation bundle for frontend static snapshot & reports
+!artifacts/validation_bundle.json
+!reports/*.md
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Environment & OS
+.env
+.env.local
+.DS_Store
+*.log

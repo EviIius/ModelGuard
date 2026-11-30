@@ -1,0 +1,1658 @@
+{
+  "project": {
+    "name": "ModelGuard",
+    "version": "0.1.0",
+    "random_seed": 42
+  },
+  "preprocessing": {
+    "initial_rows": 14350,
+    "dedup_removed": 0,
+    "short_narrative_removed": 0,
+    "unmapped_products_dropped": {
+      "Prepaid card": 72
+    },
+    "rare_classes_dropped": {},
+    "retained_rows": 8200,
+    "retained_classes": [
+      "Checking & Savings",
+      "Consumer & Student Loans",
+      "Credit Card",
+      "Credit Reporting",
+      "Debt Collection",
+      "Money Transfers & P2P",
+      "Mortgage"
+    ],
+    "split_counts": {
+      "train": 3600,
+      "monitor": 2200,
+      "calibration": 1200,
+      "test": 1200
+    }
+  },
+  "data_quality": {
+    "passed": true,
+    "total_rows": 8200,
+    "class_distribution": {
+      "Credit Reporting": 5414,
+      "Debt Collection": 978,
+      "Credit Card": 536,
+      "Checking & Savings": 504,
+      "Consumer & Student Loans": 361,
+      "Money Transfers & P2P": 209,
+      "Mortgage": 198
+    },
+    "split_date_ranges": {
+      "train": {
+        "min": "2023-01-19",
+        "max": "2024-06-30",
+        "rows": "3600"
+      },
+      "calibration": {
+        "min": "2024-07-01",
+        "max": "2024-12-31",
+        "rows": "1200"
+      },
+      "test": {
+        "min": "2025-01-01",
+        "max": "2025-06-17",
+        "rows": "1200"
+      },
+      "monitor": {
+        "min": "2025-07-01",
+        "max": "2026-05-29",
+        "rows": "2200"
+      }
+    },
+    "checks": [
+      {
+        "name": "required_schema",
+        "passed": true,
+        "detail": "All required columns present"
+      },
+      {
+        "name": "unique_complaint_ids",
+        "passed": true,
+        "detail": "0 duplicate complaint_id rows detected"
+      },
+      {
+        "name": "non_empty_narratives",
+        "passed": true,
+        "detail": "0 empty narratives detected"
+      },
+      {
+        "name": "split_volume_sufficiency",
+        "passed": true,
+        "detail": "All 4 temporal splits exceed 20 rows"
+      },
+      {
+        "name": "zero_cross_split_id_leakage",
+        "passed": true,
+        "detail": "0 overlapping complaint IDs across splits"
+      },
+      {
+        "name": "strict_chronological_separation",
+        "passed": true,
+        "detail": "train < calibration < test < monitor strictly ordered"
+      },
+      {
+        "name": "class_coverage_across_splits",
+        "passed": true,
+        "detail": "All 7 canonical classes present across train/calibration/test"
+      }
+    ]
+  },
+  "modeling": {
+    "champion_name": "hybrid_fusion",
+    "champion_display_name": "Hybrid Fusion (TF-IDF + MiniLM-L6-v2)",
+    "baseline_macro_f1": 0.6217,
+    "champion_macro_f1": 0.6308,
+    "baseline_lift_macro_f1": 0.0091,
+    "challengers": [
+      {
+        "name": "hybrid_fusion",
+        "display_name": "Hybrid Fusion (TF-IDF + MiniLM-L6-v2)",
+        "family": "Lexical + Semantic Ensemble",
+        "status": "evaluated",
+        "macro_f1": 0.6308,
+        "weighted_f1": 0.8454,
+        "accuracy": 0.8567,
+        "top2_accuracy": 0.9592,
+        "ece_before": 0.0715,
+        "ece_after": 0.0278,
+        "brier_score": 0.2008,
+        "nll": 0.3884,
+        "temperature": 0.7073,
+        "conformal_coverage": 0.8808,
+        "conformal_avg_set_size": 1.0542,
+        "abstention_rate": 0.0733,
+        "auto_routed_accuracy": 0.8885,
+        "latency_p50_ms": 9.61,
+        "latency_p95_ms": 16.54,
+        "train_seconds": 0.0,
+        "estimated_cost_per_1k_usd": 0.003,
+        "supports_exact_token_attribution": true
+      },
+      {
+        "name": "tfidf_linearsvc",
+        "display_name": "TF-IDF + Calibrated LinearSVC",
+        "family": "Lexical Margin",
+        "status": "evaluated",
+        "macro_f1": 0.6303,
+        "weighted_f1": 0.8451,
+        "accuracy": 0.8575,
+        "top2_accuracy": 0.96,
+        "ece_before": 0.0581,
+        "ece_after": 0.0339,
+        "brier_score": 0.2027,
+        "nll": 0.4002,
+        "temperature": 0.778,
+        "conformal_coverage": 0.8883,
+        "conformal_avg_set_size": 1.0642,
+        "abstention_rate": 0.085,
+        "auto_routed_accuracy": 0.8971,
+        "latency_p50_ms": 9.51,
+        "latency_p95_ms": 19.74,
+        "train_seconds": 12.21,
+        "estimated_cost_per_1k_usd": 0.0005,
+        "supports_exact_token_attribution": true
+      },
+      {
+        "name": "tfidf_logreg",
+        "display_name": "TF-IDF + Logistic Regression (Baseline)",
+        "family": "Lexical Linear",
+        "status": "evaluated",
+        "macro_f1": 0.6217,
+        "weighted_f1": 0.8086,
+        "accuracy": 0.795,
+        "top2_accuracy": 0.9475,
+        "ece_before": 0.0611,
+        "ece_after": 0.0503,
+        "brier_score": 0.2861,
+        "nll": 0.5571,
+        "temperature": 0.716,
+        "conformal_coverage": 0.8525,
+        "conformal_avg_set_size": 1.135,
+        "abstention_rate": 0.1667,
+        "auto_routed_accuracy": 0.868,
+        "latency_p50_ms": 3.98,
+        "latency_p95_ms": 10.69,
+        "train_seconds": 14.56,
+        "estimated_cost_per_1k_usd": 0.0005,
+        "supports_exact_token_attribution": true
+      },
+      {
+        "name": "embed_logreg",
+        "display_name": "MiniLM-L6-v2 Embeddings + Logistic Regression",
+        "family": "Semantic Linear",
+        "status": "evaluated",
+        "macro_f1": 0.5788,
+        "weighted_f1": 0.7816,
+        "accuracy": 0.7483,
+        "top2_accuracy": 0.925,
+        "ece_before": 0.0496,
+        "ece_after": 0.0496,
+        "brier_score": 0.3785,
+        "nll": 0.7348,
+        "temperature": 1.0,
+        "conformal_coverage": 0.885,
+        "conformal_avg_set_size": 1.5308,
+        "abstention_rate": 0.4992,
+        "auto_routed_accuracy": 0.8552,
+        "latency_p50_ms": 0.22,
+        "latency_p95_ms": 0.34,
+        "train_seconds": 1.18,
+        "estimated_cost_per_1k_usd": 0.003,
+        "supports_exact_token_attribution": false
+      },
+      {
+        "name": "embed_lgbm",
+        "display_name": "MiniLM-L6-v2 Embeddings + LightGBM",
+        "family": "Semantic GBDT",
+        "status": "evaluated",
+        "macro_f1": 0.5707,
+        "weighted_f1": 0.8292,
+        "accuracy": 0.8442,
+        "top2_accuracy": 0.9408,
+        "ece_before": 0.1121,
+        "ece_after": 0.0321,
+        "brier_score": 0.2263,
+        "nll": 0.498,
+        "temperature": 2.4106,
+        "conformal_coverage": 0.8667,
+        "conformal_avg_set_size": 1.0575,
+        "abstention_rate": 0.1133,
+        "auto_routed_accuracy": 0.906,
+        "latency_p50_ms": 1.44,
+        "latency_p95_ms": 5.15,
+        "train_seconds": 25.99,
+        "estimated_cost_per_1k_usd": 0.003,
+        "supports_exact_token_attribution": false
+      }
+    ],
+    "optional_llm_challenger": {
+      "name": "llm_zeroshot",
+      "display_name": "Zero-Shot LLM (gpt-4o-mini)",
+      "family": "Generative LLM (Optional)",
+      "status": "skipped",
+      "reason": "Set MODELGUARD_LLM_API_URL (OpenAI-compatible or Ollama) to run live LLM challenger benchmark.",
+      "estimated_cost_per_1k_usd": 0.45
+    },
+    "champion_per_class": [
+      {
+        "product": "Checking & Savings",
+        "precision": 0.6667,
+        "recall": 0.8333,
+        "f1": 0.7407,
+        "support": 36
+      },
+      {
+        "product": "Consumer & Student Loans",
+        "precision": 0.7333,
+        "recall": 0.55,
+        "f1": 0.6286,
+        "support": 40
+      },
+      {
+        "product": "Credit Card",
+        "precision": 0.5,
+        "recall": 0.4571,
+        "f1": 0.4776,
+        "support": 35
+      },
+      {
+        "product": "Credit Reporting",
+        "precision": 0.9006,
+        "recall": 0.9522,
+        "f1": 0.9257,
+        "support": 942
+      },
+      {
+        "product": "Debt Collection",
+        "precision": 0.6027,
+        "recall": 0.4444,
+        "f1": 0.5116,
+        "support": 99
+      },
+      {
+        "product": "Money Transfers & P2P",
+        "precision": 0.6,
+        "recall": 0.1935,
+        "f1": 0.2927,
+        "support": 31
+      },
+      {
+        "product": "Mortgage",
+        "precision": 0.9286,
+        "recall": 0.7647,
+        "f1": 0.8387,
+        "support": 17
+      }
+    ],
+    "champion_confusion_matrix": {
+      "labels": [
+        "Checking & Savings",
+        "Consumer & Student Loans",
+        "Credit Card",
+        "Credit Reporting",
+        "Debt Collection",
+        "Money Transfers & P2P",
+        "Mortgage"
+      ],
+      "matrix": [
+        [
+          30,
+          0,
+          2,
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          22,
+          2,
+          14,
+          1,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          16,
+          12,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          6,
+          11,
+          897,
+          26,
+          0,
+          1
+        ],
+        [
+          2,
+          1,
+          0,
+          51,
+          44,
+          1,
+          0
+        ],
+        [
+          5,
+          0,
+          1,
+          19,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          2,
+          0,
+          0,
+          13
+        ]
+      ]
+    },
+    "champion_calibration": {
+      "temperature": 0.7073,
+      "ece_before": 0.0715,
+      "ece_after": 0.0278,
+      "brier_score": 0.2008,
+      "reliability_before": [
+        {
+          "bin_low": 0.0,
+          "bin_high": 0.1,
+          "count": 0,
+          "mean_confidence": null,
+          "empirical_accuracy": null,
+          "gap": null
+        },
+        {
+          "bin_low": 0.1,
+          "bin_high": 0.2,
+          "count": 0,
+          "mean_confidence": null,
+          "empirical_accuracy": null,
+          "gap": null
+        },
+        {
+          "bin_low": 0.2,
+          "bin_high": 0.3,
+          "count": 4,
+          "mean_confidence": 0.2789,
+          "empirical_accuracy": 0.5,
+          "gap": 0.2211
+        },
+        {
+          "bin_low": 0.3,
+          "bin_high": 0.4,
+          "count": 19,
+          "mean_confidence": 0.3554,
+          "empirical_accuracy": 0.2105,
+          "gap": 0.1449
+        },
+        {
+          "bin_low": 0.4,
+          "bin_high": 0.5,
+          "count": 40,
+          "mean_confidence": 0.4599,
+          "empirical_accuracy": 0.45,
+          "gap": 0.0099
+        },
+        {
+          "bin_low": 0.5,
+          "bin_high": 0.6,
+          "count": 101,
+          "mean_confidence": 0.551,
+          "empirical_accuracy": 0.4455,
+          "gap": 0.1055
+        },
+        {
+          "bin_low": 0.6,
+          "bin_high": 0.7,
+          "count": 145,
+          "mean_confidence": 0.6569,
+          "empirical_accuracy": 0.731,
+          "gap": 0.0741
+        },
+        {
+          "bin_low": 0.7,
+          "bin_high": 0.8,
+          "count": 121,
+          "mean_confidence": 0.751,
+          "empirical_accuracy": 0.8678,
+          "gap": 0.1168
+        },
+        {
+          "bin_low": 0.8,
+          "bin_high": 0.9,
+          "count": 264,
+          "mean_confidence": 0.8597,
+          "empirical_accuracy": 0.9621,
+          "gap": 0.1024
+        },
+        {
+          "bin_low": 0.9,
+          "bin_high": 1.0,
+          "count": 506,
+          "mean_confidence": 0.9384,
+          "empirical_accuracy": 0.9763,
+          "gap": 0.0379
+        }
+      ],
+      "reliability_after": [
+        {
+          "bin_low": 0.0,
+          "bin_high": 0.1,
+          "count": 0,
+          "mean_confidence": null,
+          "empirical_accuracy": null,
+          "gap": null
+        },
+        {
+          "bin_low": 0.1,
+          "bin_high": 0.2,
+          "count": 0,
+          "mean_confidence": null,
+          "empirical_accuracy": null,
+          "gap": null
+        },
+        {
+          "bin_low": 0.2,
+          "bin_high": 0.3,
+          "count": 0,
+          "mean_confidence": null,
+          "empirical_accuracy": null,
+          "gap": null
+        },
+        {
+          "bin_low": 0.3,
+          "bin_high": 0.4,
+          "count": 13,
+          "mean_confidence": 0.3564,
+          "empirical_accuracy": 0.3846,
+          "gap": 0.0282
+        },
+        {
+          "bin_low": 0.4,
+          "bin_high": 0.5,
+          "count": 19,
+          "mean_confidence": 0.4651,
+          "empirical_accuracy": 0.2105,
+          "gap": 0.2545
+        },
+        {
+          "bin_low": 0.5,
+          "bin_high": 0.6,
+          "count": 39,
+          "mean_confidence": 0.5513,
+          "empirical_accuracy": 0.4615,
+          "gap": 0.0898
+        },
+        {
+          "bin_low": 0.6,
+          "bin_high": 0.7,
+          "count": 104,
+          "mean_confidence": 0.6575,
+          "empirical_accuracy": 0.4712,
+          "gap": 0.1864
+        },
+        {
+          "bin_low": 0.7,
+          "bin_high": 0.8,
+          "count": 106,
+          "mean_confidence": 0.7594,
+          "empirical_accuracy": 0.7453,
+          "gap": 0.0141
+        },
+        {
+          "bin_low": 0.8,
+          "bin_high": 0.9,
+          "count": 131,
+          "mean_confidence": 0.852,
+          "empirical_accuracy": 0.8244,
+          "gap": 0.0276
+        },
+        {
+          "bin_low": 0.9,
+          "bin_high": 1.0,
+          "count": 788,
+          "mean_confidence": 0.9706,
+          "empirical_accuracy": 0.9708,
+          "gap": 0.0002
+        }
+      ]
+    },
+    "champion_conformal": {
+      "alpha": 0.1,
+      "nominal_coverage": 0.9,
+      "q_hat": 0.6655,
+      "confidence_floor": 0.55,
+      "empirical_coverage": 0.8808,
+      "avg_set_size": 1.0542,
+      "singleton_rate": 0.9458,
+      "auto_route_rate": 0.9267,
+      "abstention_rate": 0.0733,
+      "overall_accuracy": 0.8567,
+      "auto_routed_accuracy": 0.8885,
+      "abstained_top1_accuracy": 0.4545,
+      "selective_accuracy_curve": [
+        {
+          "coverage_pct": 100,
+          "abstention_pct": 0,
+          "selective_accuracy": 0.8567,
+          "min_confidence": 0.313
+        },
+        {
+          "coverage_pct": 95,
+          "abstention_pct": 5,
+          "selective_accuracy": 0.8833,
+          "min_confidence": 0.5852
+        },
+        {
+          "coverage_pct": 90,
+          "abstention_pct": 10,
+          "selective_accuracy": 0.8991,
+          "min_confidence": 0.6566
+        },
+        {
+          "coverage_pct": 85,
+          "abstention_pct": 15,
+          "selective_accuracy": 0.9324,
+          "min_confidence": 0.7081
+        },
+        {
+          "coverage_pct": 80,
+          "abstention_pct": 20,
+          "selective_accuracy": 0.9479,
+          "min_confidence": 0.7779
+        },
+        {
+          "coverage_pct": 75,
+          "abstention_pct": 25,
+          "selective_accuracy": 0.9533,
+          "min_confidence": 0.8202
+        },
+        {
+          "coverage_pct": 70,
+          "abstention_pct": 30,
+          "selective_accuracy": 0.9631,
+          "min_confidence": 0.8628
+        },
+        {
+          "coverage_pct": 60,
+          "abstention_pct": 40,
+          "selective_accuracy": 0.9736,
+          "min_confidence": 0.9316
+        },
+        {
+          "coverage_pct": 50,
+          "abstention_pct": 50,
+          "selective_accuracy": 0.975,
+          "min_confidence": 0.9589
+        }
+      ]
+    },
+    "ood_threshold": 0.6308
+  },
+  "slice_audit": {
+    "overall_macro_f1": 0.6308,
+    "max_slice_f1_gap": 0.1343,
+    "worst_slice": "Narrative Length: Short (<=60w)",
+    "min_slice_support": 30,
+    "slices": [
+      {
+        "dimension": "CFPB Redaction Density",
+        "slice_value": "None (0%)",
+        "support": 501,
+        "macro_f1": 0.595,
+        "f1_gap_vs_overall": 0.0358,
+        "accuracy": 0.8643,
+        "ece": 0.0491,
+        "conformal_coverage": 0.8782,
+        "abstention_rate": 0.0559
+      },
+      {
+        "dimension": "CFPB Redaction Density",
+        "slice_value": "Moderate (4-10%)",
+        "support": 244,
+        "macro_f1": 0.599,
+        "f1_gap_vs_overall": 0.0318,
+        "accuracy": 0.7582,
+        "ece": 0.0755,
+        "conformal_coverage": 0.8197,
+        "abstention_rate": 0.1352
+      },
+      {
+        "dimension": "CFPB Redaction Density",
+        "slice_value": "Low (0-4%)",
+        "support": 176,
+        "macro_f1": 0.7173,
+        "f1_gap_vs_overall": -0.0865,
+        "accuracy": 0.8636,
+        "ece": 0.0453,
+        "conformal_coverage": 0.8807,
+        "abstention_rate": 0.0909
+      },
+      {
+        "dimension": "CFPB Redaction Density",
+        "slice_value": "High (>10%)",
+        "support": 279,
+        "macro_f1": 0.7268,
+        "f1_gap_vs_overall": -0.096,
+        "accuracy": 0.9247,
+        "ece": 0.0241,
+        "conformal_coverage": 0.9391,
+        "abstention_rate": 0.0394
+      },
+      {
+        "dimension": "Geographic Region",
+        "slice_value": "West",
+        "support": 166,
+        "macro_f1": 0.5328,
+        "f1_gap_vs_overall": 0.098,
+        "accuracy": 0.8253,
+        "ece": 0.0594,
+        "conformal_coverage": 0.8735,
+        "abstention_rate": 0.1084
+      },
+      {
+        "dimension": "Geographic Region",
+        "slice_value": "South",
+        "support": 668,
+        "macro_f1": 0.6117,
+        "f1_gap_vs_overall": 0.0191,
+        "accuracy": 0.8623,
+        "ece": 0.0303,
+        "conformal_coverage": 0.8832,
+        "abstention_rate": 0.0689
+      },
+      {
+        "dimension": "Geographic Region",
+        "slice_value": "Midwest",
+        "support": 181,
+        "macro_f1": 0.6648,
+        "f1_gap_vs_overall": -0.034,
+        "accuracy": 0.8453,
+        "ece": 0.0284,
+        "conformal_coverage": 0.8619,
+        "abstention_rate": 0.0773
+      },
+      {
+        "dimension": "Geographic Region",
+        "slice_value": "Northeast",
+        "support": 177,
+        "macro_f1": 0.6794,
+        "f1_gap_vs_overall": -0.0486,
+        "accuracy": 0.8757,
+        "ece": 0.0494,
+        "conformal_coverage": 0.8983,
+        "abstention_rate": 0.0565
+      },
+      {
+        "dimension": "Narrative Length",
+        "slice_value": "Short (<=60w)",
+        "support": 324,
+        "macro_f1": 0.4965,
+        "f1_gap_vs_overall": 0.1343,
+        "accuracy": 0.7932,
+        "ece": 0.0604,
+        "conformal_coverage": 0.8241,
+        "abstention_rate": 0.0833
+      },
+      {
+        "dimension": "Narrative Length",
+        "slice_value": "Long (151-300w)",
+        "support": 313,
+        "macro_f1": 0.6256,
+        "f1_gap_vs_overall": 0.0052,
+        "accuracy": 0.8818,
+        "ece": 0.0236,
+        "conformal_coverage": 0.9105,
+        "abstention_rate": 0.0895
+      },
+      {
+        "dimension": "Narrative Length",
+        "slice_value": "Medium (61-150w)",
+        "support": 414,
+        "macro_f1": 0.6752,
+        "f1_gap_vs_overall": -0.0444,
+        "accuracy": 0.8816,
+        "ece": 0.0407,
+        "conformal_coverage": 0.8913,
+        "abstention_rate": 0.0531
+      },
+      {
+        "dimension": "Narrative Length",
+        "slice_value": "Very Long (>300w)",
+        "support": 149,
+        "macro_f1": 0.7092,
+        "f1_gap_vs_overall": -0.0784,
+        "accuracy": 0.8725,
+        "ece": 0.021,
+        "conformal_coverage": 0.9128,
+        "abstention_rate": 0.0738
+      },
+      {
+        "dimension": "Submission Channel",
+        "slice_value": "Web",
+        "support": 1200,
+        "macro_f1": 0.6308,
+        "f1_gap_vs_overall": 0.0,
+        "accuracy": 0.8567,
+        "ece": 0.0275,
+        "conformal_coverage": 0.8808,
+        "abstention_rate": 0.0733
+      }
+    ]
+  },
+  "stress_test": {
+    "sample_size": 400,
+    "baseline_sample_macro_f1": 0.5507,
+    "worst_invariance_flip_rate": 0.0125,
+    "tests": [
+      {
+        "test_key": "typo_noise_5pct",
+        "label": "Typo Injection (5% adjacent character swaps)",
+        "sample_size": 400,
+        "flip_rate": 0.005,
+        "perturbed_macro_f1": 0.5564,
+        "f1_delta": 0.0058,
+        "mean_max_prob_shift": 0.0088
+      },
+      {
+        "test_key": "case_and_punct_strip",
+        "label": "Case & Punctuation Stripping",
+        "sample_size": 400,
+        "flip_rate": 0.0125,
+        "perturbed_macro_f1": 0.5599,
+        "f1_delta": 0.0092,
+        "mean_max_prob_shift": 0.0127
+      },
+      {
+        "test_key": "redaction_mask_removal",
+        "label": "CFPB Redaction Token Removal (XXXX stripped)",
+        "sample_size": 400,
+        "flip_rate": 0.0125,
+        "perturbed_macro_f1": 0.5394,
+        "f1_delta": -0.0112,
+        "mean_max_prob_shift": 0.0192
+      },
+      {
+        "test_key": "narrative_truncation_50pct",
+        "label": "Narrative Truncation (first 50% of words)",
+        "sample_size": 400,
+        "flip_rate": 0.07,
+        "perturbed_macro_f1": 0.5897,
+        "f1_delta": 0.039,
+        "mean_max_prob_shift": 0.0735
+      }
+    ]
+  },
+  "drift": {
+    "reference_macro_f1": 0.6308,
+    "months_monitored": 11,
+    "max_feature_psi": 0.5597,
+    "max_embedding_drift": 0.08149,
+    "max_f1_degradation": 0.1739,
+    "monthly_series": [
+      {
+        "year_month": "2025-07",
+        "count": 200,
+        "macro_f1": 0.4569,
+        "f1_delta_vs_ref": -0.1739,
+        "conformal_coverage": 0.87,
+        "abstention_rate": 0.06,
+        "ood_rate": 0.005,
+        "mean_confidence": 0.9042,
+        "psi_word_count": 0.1657,
+        "psi_redaction": 0.0601,
+        "psi_channel": 0.0,
+        "max_feature_psi": 0.1657,
+        "embedding_centroid_shift": 0.00753,
+        "embedding_mmd_sq": 0.006,
+        "prediction_js_div": 0.0069,
+        "label_js_div": 0.0032,
+        "status": "RED"
+      },
+      {
+        "year_month": "2025-08",
+        "count": 200,
+        "macro_f1": 0.6933,
+        "f1_delta_vs_ref": 0.0625,
+        "conformal_coverage": 0.935,
+        "abstention_rate": 0.085,
+        "ood_rate": 0.01,
+        "mean_confidence": 0.9038,
+        "psi_word_count": 0.2019,
+        "psi_redaction": 0.0133,
+        "psi_channel": 0.0,
+        "max_feature_psi": 0.2019,
+        "embedding_centroid_shift": 0.00467,
+        "embedding_mmd_sq": 0.00458,
+        "prediction_js_div": 0.0031,
+        "label_js_div": 0.0031,
+        "status": "AMBER"
+      },
+      {
+        "year_month": "2025-09",
+        "count": 200,
+        "macro_f1": 0.8009,
+        "f1_delta_vs_ref": 0.17,
+        "conformal_coverage": 0.905,
+        "abstention_rate": 0.115,
+        "ood_rate": 0.005,
+        "mean_confidence": 0.8791,
+        "psi_word_count": 0.1327,
+        "psi_redaction": 0.0444,
+        "psi_channel": 0.0,
+        "max_feature_psi": 0.1327,
+        "embedding_centroid_shift": 0.00631,
+        "embedding_mmd_sq": 0.00491,
+        "prediction_js_div": 0.0033,
+        "label_js_div": 0.0045,
+        "status": "AMBER"
+      },
+      {
+        "year_month": "2025-10",
+        "count": 200,
+        "macro_f1": 0.5474,
+        "f1_delta_vs_ref": -0.0834,
+        "conformal_coverage": 0.845,
+        "abstention_rate": 0.11,
+        "ood_rate": 0.025,
+        "mean_confidence": 0.8809,
+        "psi_word_count": 0.0487,
+        "psi_redaction": 0.0643,
+        "psi_channel": 0.0,
+        "max_feature_psi": 0.0643,
+        "embedding_centroid_shift": 0.00688,
+        "embedding_mmd_sq": 0.00458,
+        "prediction_js_div": 0.0079,
+        "label_js_div": 0.0079,
+        "status": "RED"
+      },
+      {
+        "year_month": "2025-11",
+        "count": 200,
+        "macro_f1": 0.6408,
+        "f1_delta_vs_ref": 0.01,
+        "conformal_coverage": 0.885,
+        "abstention_rate": 0.08,
+        "ood_rate": 0.005,
+        "mean_confidence": 0.8964,
+        "psi_word_count": 0.0484,
+        "psi_redaction": 0.0426,
+        "psi_channel": 0.0,
+        "max_feature_psi": 0.0484,
+        "embedding_centroid_shift": 0.00547,
+        "embedding_mmd_sq": 0.00444,
+        "prediction_js_div": 0.0018,
+        "label_js_div": 0.0082,
+        "status": "GREEN"
+      },
+      {
+        "year_month": "2025-12",
+        "count": 200,
+        "macro_f1": 0.6287,
+        "f1_delta_vs_ref": -0.0021,
+        "conformal_coverage": 0.82,
+        "abstention_rate": 0.17,
+        "ood_rate": 0.025,
+        "mean_confidence": 0.8393,
+        "psi_word_count": 0.1447,
+        "psi_redaction": 0.0432,
+        "psi_channel": 0.0,
+        "max_feature_psi": 0.1447,
+        "embedding_centroid_shift": 0.01227,
+        "embedding_mmd_sq": 0.0071,
+        "prediction_js_div": 0.0086,
+        "label_js_div": 0.0226,
+        "status": "AMBER"
+      },
+      {
+        "year_month": "2026-01",
+        "count": 200,
+        "macro_f1": 0.5721,
+        "f1_delta_vs_ref": -0.0587,
+        "conformal_coverage": 0.59,
+        "abstention_rate": 0.26,
+        "ood_rate": 0.005,
+        "mean_confidence": 0.7208,
+        "psi_word_count": 0.1022,
+        "psi_redaction": 0.5597,
+        "psi_channel": 0.0,
+        "max_feature_psi": 0.5597,
+        "embedding_centroid_shift": 0.07881,
+        "embedding_mmd_sq": 0.03283,
+        "prediction_js_div": 0.1246,
+        "label_js_div": 0.3682,
+        "status": "RED"
+      },
+      {
+        "year_month": "2026-02",
+        "count": 200,
+        "macro_f1": 0.5901,
+        "f1_delta_vs_ref": -0.0407,
+        "conformal_coverage": 0.585,
+        "abstention_rate": 0.23,
+        "ood_rate": 0.005,
+        "mean_confidence": 0.7453,
+        "psi_word_count": 0.3524,
+        "psi_redaction": 0.406,
+        "psi_channel": 0.0,
+        "max_feature_psi": 0.406,
+        "embedding_centroid_shift": 0.06478,
+        "embedding_mmd_sq": 0.02784,
+        "prediction_js_div": 0.0929,
+        "label_js_div": 0.3307,
+        "status": "RED"
+      },
+      {
+        "year_month": "2026-03",
+        "count": 200,
+        "macro_f1": 0.5355,
+        "f1_delta_vs_ref": -0.0954,
+        "conformal_coverage": 0.615,
+        "abstention_rate": 0.22,
+        "ood_rate": 0.005,
+        "mean_confidence": 0.7561,
+        "psi_word_count": 0.4104,
+        "psi_redaction": 0.417,
+        "psi_channel": 0.0,
+        "max_feature_psi": 0.417,
+        "embedding_centroid_shift": 0.05926,
+        "embedding_mmd_sq": 0.02584,
+        "prediction_js_div": 0.082,
+        "label_js_div": 0.3076,
+        "status": "RED"
+      },
+      {
+        "year_month": "2026-04",
+        "count": 200,
+        "macro_f1": 0.5949,
+        "f1_delta_vs_ref": -0.0359,
+        "conformal_coverage": 0.615,
+        "abstention_rate": 0.355,
+        "ood_rate": 0.005,
+        "mean_confidence": 0.7129,
+        "psi_word_count": 0.2674,
+        "psi_redaction": 0.3703,
+        "psi_channel": 0.0,
+        "max_feature_psi": 0.3703,
+        "embedding_centroid_shift": 0.08149,
+        "embedding_mmd_sq": 0.03367,
+        "prediction_js_div": 0.1314,
+        "label_js_div": 0.3525,
+        "status": "RED"
+      },
+      {
+        "year_month": "2026-05",
+        "count": 200,
+        "macro_f1": 0.5584,
+        "f1_delta_vs_ref": -0.0724,
+        "conformal_coverage": 0.59,
+        "abstention_rate": 0.265,
+        "ood_rate": 0.01,
+        "mean_confidence": 0.7257,
+        "psi_word_count": 0.2284,
+        "psi_redaction": 0.3574,
+        "psi_channel": 0.0,
+        "max_feature_psi": 0.3574,
+        "embedding_centroid_shift": 0.0789,
+        "embedding_mmd_sq": 0.03235,
+        "prediction_js_div": 0.1096,
+        "label_js_div": 0.3092,
+        "status": "RED"
+      }
+    ],
+    "alerts": [
+      {
+        "year_month": "2025-07",
+        "severity": "RED",
+        "summary": "Feature PSI=0.166; Macro-F1 drop=-0.174"
+      },
+      {
+        "year_month": "2025-08",
+        "severity": "AMBER",
+        "summary": "Feature PSI=0.202"
+      },
+      {
+        "year_month": "2025-09",
+        "severity": "AMBER",
+        "summary": "Feature PSI=0.133"
+      },
+      {
+        "year_month": "2025-10",
+        "severity": "RED",
+        "summary": "Macro-F1 drop=-0.083"
+      },
+      {
+        "year_month": "2025-12",
+        "severity": "AMBER",
+        "summary": "Feature PSI=0.145"
+      },
+      {
+        "year_month": "2026-01",
+        "severity": "RED",
+        "summary": "Feature PSI=0.560; Embedding shift=0.0788; Macro-F1 drop=-0.059"
+      },
+      {
+        "year_month": "2026-02",
+        "severity": "RED",
+        "summary": "Feature PSI=0.406; Embedding shift=0.0648; Macro-F1 drop=-0.041"
+      },
+      {
+        "year_month": "2026-03",
+        "severity": "RED",
+        "summary": "Feature PSI=0.417; Embedding shift=0.0593; Macro-F1 drop=-0.095"
+      },
+      {
+        "year_month": "2026-04",
+        "severity": "RED",
+        "summary": "Feature PSI=0.370; Embedding shift=0.0815"
+      },
+      {
+        "year_month": "2026-05",
+        "severity": "RED",
+        "summary": "Feature PSI=0.357; Embedding shift=0.0789; Macro-F1 drop=-0.072"
+      }
+    ]
+  },
+  "topics": [
+    {
+      "topic_id": 0,
+      "label": "Bank / Card / Money",
+      "dominant_product": "Checking & Savings",
+      "keywords": [
+        "bank",
+        "card",
+        "money",
+        "funds",
+        "did",
+        "payment"
+      ],
+      "total_docs": 1184,
+      "reference_share_pct": 11.82,
+      "monitor_share_pct": 21.59,
+      "growth_pp": 9.77,
+      "relative_growth_pct": 82.7,
+      "status": "EMERGING",
+      "representative_snippet": "I was trying to buy a puppy from XXXX and put a deposit down. I had XXXX linked ro my bank through my online banking app with us bank. I used my XXXX to make a deposit for a puppy. They sent me a text message about a tra..."
+    },
+    {
+      "topic_id": 1,
+      "label": "Debt / Collection / Validation",
+      "dominant_product": "Debt Collection",
+      "keywords": [
+        "debt",
+        "collection",
+        "validation",
+        "credit",
+        "alleged",
+        "original"
+      ],
+      "total_docs": 677,
+      "reference_share_pct": 6.57,
+      "monitor_share_pct": 12.86,
+      "growth_pp": 6.3,
+      "relative_growth_pct": 95.9,
+      "status": "EMERGING",
+      "representative_snippet": "Dear Consumer Financial Protection Bureau, I am submitting this formal complaint regarding an unjust collection account that has been placed on my credit report by XXXX XXXX XXXX This debt is invalid for several reasons,..."
+    },
+    {
+      "topic_id": 2,
+      "label": "Loan / Payment / Mortgage",
+      "dominant_product": "Consumer & Student Loans",
+      "keywords": [
+        "loan",
+        "payment",
+        "mortgage",
+        "payments",
+        "paid",
+        "year"
+      ],
+      "total_docs": 869,
+      "reference_share_pct": 9.08,
+      "monitor_share_pct": 14.73,
+      "growth_pp": 5.64,
+      "relative_growth_pct": 62.1,
+      "status": "EMERGING",
+      "representative_snippet": "See Prior Complaint # XXXX, filed XX/XX/2024, that was closed but is still unresolved. GoodLeap responded on XX/XX/XXXX that a small number of Loans were \" affected by a systematic error '' and 'a representative will be..."
+    },
+    {
+      "topic_id": 3,
+      "label": "Credit / Information / Reporting",
+      "dominant_product": "Credit Reporting",
+      "keywords": [
+        "credit",
+        "information",
+        "reporting",
+        "report",
+        "fcra",
+        "consumer"
+      ],
+      "total_docs": 980,
+      "reference_share_pct": 11.43,
+      "monitor_share_pct": 13.36,
+      "growth_pp": 1.93,
+      "relative_growth_pct": 16.9,
+      "status": "EMERGING",
+      "representative_snippet": "I am filing this complaint against Experian, Equifax, and TransUnion for failing to properly investigate, validate, and correct inaccurate and non-compliant information on my consumer credit report, in violation of the F..."
+    },
+    {
+      "topic_id": 4,
+      "label": "Accounts / Credit / Report",
+      "dominant_product": "Credit Reporting",
+      "keywords": [
+        "accounts",
+        "credit",
+        "report",
+        "credit report",
+        "reporting",
+        "information"
+      ],
+      "total_docs": 785,
+      "reference_share_pct": 9.67,
+      "monitor_share_pct": 9.32,
+      "growth_pp": -0.35,
+      "relative_growth_pct": -3.6,
+      "status": "STABLE",
+      "representative_snippet": "I implore you to take action and remove these fraudulent accounts from my credit report immediately. I did not authorize or initiate these accounts, and it is unfair for me to be held accountable for them."
+    },
+    {
+      "topic_id": 5,
+      "label": "Late / Payment / Payments",
+      "dominant_product": "Credit Reporting",
+      "keywords": [
+        "late",
+        "payment",
+        "payments",
+        "late payment",
+        "late payments",
+        "credit"
+      ],
+      "total_docs": 439,
+      "reference_share_pct": 5.87,
+      "monitor_share_pct": 3.95,
+      "growth_pp": -1.91,
+      "relative_growth_pct": -32.6,
+      "status": "DECLINING",
+      "representative_snippet": "I am writing to address a concerning issue regarding my credit report. Upon careful review, I have identified several instances of late payments that are inaccurately recorded on my credit history and I would like to dis..."
+    },
+    {
+      "topic_id": 6,
+      "label": "Credit / Report / Information",
+      "dominant_product": "Credit Reporting",
+      "keywords": [
+        "credit",
+        "report",
+        "information",
+        "credit report",
+        "reporting",
+        "inaccurate"
+      ],
+      "total_docs": 1255,
+      "reference_share_pct": 15.93,
+      "monitor_share_pct": 13.59,
+      "growth_pp": -2.34,
+      "relative_growth_pct": -14.7,
+      "status": "DECLINING",
+      "representative_snippet": "Subject : Dispute of Inaccurate Information on My Credit Report Dear Sir/Madam, I am writing to formally dispute inaccurate information that is currently listed on my credit report, as obtained from your bureau. This inf..."
+    },
+    {
+      "topic_id": 7,
+      "label": "Credit / Inquiries / Report",
+      "dominant_product": "Credit Reporting",
+      "keywords": [
+        "credit",
+        "inquiries",
+        "report",
+        "inquiry",
+        "credit report",
+        "unauthorized"
+      ],
+      "total_docs": 536,
+      "reference_share_pct": 7.72,
+      "monitor_share_pct": 3.32,
+      "growth_pp": -4.4,
+      "relative_growth_pct": -57.0,
+      "status": "DECLINING",
+      "representative_snippet": "Unauthorized credit inquiries are on my report. Requesting their removal to correct my credit information."
+    },
+    {
+      "topic_id": 8,
+      "label": "Identity / Theft / Report",
+      "dominant_product": "Credit Reporting",
+      "keywords": [
+        "identity",
+        "theft",
+        "report",
+        "identity theft",
+        "information",
+        "credit"
+      ],
+      "total_docs": 902,
+      "reference_share_pct": 12.92,
+      "monitor_share_pct": 5.77,
+      "growth_pp": -7.14,
+      "relative_growth_pct": -55.3,
+      "status": "DECLINING",
+      "representative_snippet": "I am formally demanding the immediate removal of all fraudulent items from my credit file. As a victim of identity theft, I did not authorize the accounts or inquiries listed in the attached documentation. This has been..."
+    },
+    {
+      "topic_id": 9,
+      "label": "Consumer / Section / States",
+      "dominant_product": "Credit Reporting",
+      "keywords": [
+        "consumer",
+        "section",
+        "states",
+        "consumer reporting",
+        "section states",
+        "reporting"
+      ],
+      "total_docs": 573,
+      "reference_share_pct": 9.0,
+      "monitor_share_pct": 1.5,
+      "growth_pp": -7.5,
+      "relative_growth_pct": -83.3,
+      "status": "DECLINING",
+      "representative_snippet": "In accordance with the Fair Credit Reporting act. The List of accounts below has violated my federally protected consumer rights to privacy and confidentiality under 15 USC 1681. XXXX : # XXXX XXXX : # XXXX, XXXX : # XXX..."
+    }
+  ],
+  "remediation": {
+    "aci": {
+      "nominal_coverage": 0.9,
+      "gamma": 0.15,
+      "overall_v1_static_coverage": 0.7505,
+      "overall_v2_aci_coverage": 0.8945,
+      "post_drift_2026_v1_coverage": 0.599,
+      "post_drift_2026_v2_coverage": 0.902,
+      "v1_avg_set_size": 1.108,
+      "v2_avg_set_size": 1.901,
+      "monthly_series": [
+        {
+          "year_month": "2025-07",
+          "count": 200,
+          "v1_static_coverage": 0.87,
+          "v2_aci_coverage": 0.87,
+          "v1_avg_set_size": 1.025,
+          "v2_avg_set_size": 1.025,
+          "aci_alpha_t": 0.1
+        },
+        {
+          "year_month": "2025-08",
+          "count": 200,
+          "v1_static_coverage": 0.935,
+          "v2_aci_coverage": 0.945,
+          "v1_avg_set_size": 1.05,
+          "v2_avg_set_size": 1.08,
+          "aci_alpha_t": 0.0955
+        },
+        {
+          "year_month": "2025-09",
+          "count": 200,
+          "v1_static_coverage": 0.905,
+          "v2_aci_coverage": 0.885,
+          "v1_avg_set_size": 1.075,
+          "v2_avg_set_size": 1.0,
+          "aci_alpha_t": 0.1022
+        },
+        {
+          "year_month": "2025-10",
+          "count": 200,
+          "v1_static_coverage": 0.845,
+          "v2_aci_coverage": 0.825,
+          "v1_avg_set_size": 1.075,
+          "v2_avg_set_size": 1.025,
+          "aci_alpha_t": 0.1
+        },
+        {
+          "year_month": "2025-11",
+          "count": 200,
+          "v1_static_coverage": 0.885,
+          "v2_aci_coverage": 0.935,
+          "v1_avg_set_size": 1.06,
+          "v2_avg_set_size": 1.265,
+          "aci_alpha_t": 0.0887
+        },
+        {
+          "year_month": "2025-12",
+          "count": 200,
+          "v1_static_coverage": 0.82,
+          "v2_aci_coverage": 0.87,
+          "v1_avg_set_size": 1.08,
+          "v2_avg_set_size": 1.31,
+          "aci_alpha_t": 0.094
+        },
+        {
+          "year_month": "2026-01",
+          "count": 200,
+          "v1_static_coverage": 0.59,
+          "v2_aci_coverage": 0.745,
+          "v1_avg_set_size": 1.14,
+          "v2_avg_set_size": 1.83,
+          "aci_alpha_t": 0.0895
+        },
+        {
+          "year_month": "2026-02",
+          "count": 200,
+          "v1_static_coverage": 0.585,
+          "v2_aci_coverage": 0.93,
+          "v1_avg_set_size": 1.145,
+          "v2_avg_set_size": 2.965,
+          "aci_alpha_t": 0.0662
+        },
+        {
+          "year_month": "2026-03",
+          "count": 200,
+          "v1_static_coverage": 0.615,
+          "v2_aci_coverage": 0.93,
+          "v1_avg_set_size": 1.165,
+          "v2_avg_set_size": 2.91,
+          "aci_alpha_t": 0.0707
+        },
+        {
+          "year_month": "2026-04",
+          "count": 200,
+          "v1_static_coverage": 0.615,
+          "v2_aci_coverage": 0.96,
+          "v1_avg_set_size": 1.21,
+          "v2_avg_set_size": 3.285,
+          "aci_alpha_t": 0.0752
+        },
+        {
+          "year_month": "2026-05",
+          "count": 200,
+          "v1_static_coverage": 0.59,
+          "v2_aci_coverage": 0.945,
+          "v1_avg_set_size": 1.165,
+          "v2_avg_set_size": 3.215,
+          "aci_alpha_t": 0.0842
+        }
+      ]
+    },
+    "rolling_retrain": {
+      "status": "evaluated",
+      "retrain_window": "2024-07 \u2192 2026-01",
+      "recalibration_window": "2026-02",
+      "holdout_window": "2026-03 \u2192 2026-05",
+      "holdout_rows": 600,
+      "v1_macro_f1": 0.5733,
+      "v2_macro_f1": 0.7158,
+      "macro_f1_lift": 0.1425,
+      "v1_accuracy": 0.5233,
+      "v2_accuracy": 0.745,
+      "accuracy_lift": 0.2217,
+      "v1_ece": 0.2083,
+      "v2_ece": 0.0308,
+      "v1_conformal_coverage": 0.6067,
+      "v2_conformal_coverage": 0.905,
+      "per_class_lift": [
+        {
+          "product": "Checking & Savings",
+          "v1_f1": 0.6698,
+          "v2_f1": 0.7368,
+          "delta": 0.0671,
+          "support": 99
+        },
+        {
+          "product": "Consumer & Student Loans",
+          "v1_f1": 0.6364,
+          "v2_f1": 0.6239,
+          "delta": -0.0125,
+          "support": 54
+        },
+        {
+          "product": "Credit Card",
+          "v1_f1": 0.7027,
+          "v2_f1": 0.7246,
+          "delta": 0.0219,
+          "support": 110
+        },
+        {
+          "product": "Credit Reporting",
+          "v1_f1": 0.2279,
+          "v2_f1": 0.5179,
+          "delta": 0.2899,
+          "support": 31
+        },
+        {
+          "product": "Debt Collection",
+          "v1_f1": 0.5084,
+          "v2_f1": 0.8579,
+          "delta": 0.3495,
+          "support": 214
+        },
+        {
+          "product": "Money Transfers & P2P",
+          "v1_f1": 0.35,
+          "v2_f1": 0.6408,
+          "delta": 0.2908,
+          "support": 59
+        },
+        {
+          "product": "Mortgage",
+          "v1_f1": 0.918,
+          "v2_f1": 0.9091,
+          "delta": -0.0089,
+          "support": 33
+        }
+      ]
+    },
+    "roi_curve": [
+      {
+        "threshold": 0.35,
+        "auto_route_rate": 0.995,
+        "abstention_rate": 0.005,
+        "auto_error_rate": 0.1415,
+        "default_cost_per_doc": 6.378
+      },
+      {
+        "threshold": 0.4,
+        "auto_route_rate": 0.9892,
+        "abstention_rate": 0.0108,
+        "auto_error_rate": 0.1382,
+        "default_cost_per_doc": 6.237
+      },
+      {
+        "threshold": 0.45,
+        "auto_route_rate": 0.9867,
+        "abstention_rate": 0.0133,
+        "auto_error_rate": 0.1368,
+        "default_cost_per_doc": 6.182
+      },
+      {
+        "threshold": 0.5,
+        "auto_route_rate": 0.9733,
+        "abstention_rate": 0.0267,
+        "auto_error_rate": 0.1276,
+        "default_cost_per_doc": 5.801
+      },
+      {
+        "threshold": 0.55,
+        "auto_route_rate": 0.9558,
+        "abstention_rate": 0.0442,
+        "auto_error_rate": 0.1212,
+        "default_cost_per_doc": 5.566
+      },
+      {
+        "threshold": 0.6,
+        "auto_route_rate": 0.9408,
+        "abstention_rate": 0.0592,
+        "auto_error_rate": 0.1134,
+        "default_cost_per_doc": 5.273
+      },
+      {
+        "threshold": 0.65,
+        "auto_route_rate": 0.9067,
+        "abstention_rate": 0.0933,
+        "auto_error_rate": 0.1039,
+        "default_cost_per_doc": 4.984
+      },
+      {
+        "threshold": 0.7,
+        "auto_route_rate": 0.8542,
+        "abstention_rate": 0.1458,
+        "auto_error_rate": 0.0712,
+        "default_cost_per_doc": 3.904
+      },
+      {
+        "threshold": 0.75,
+        "auto_route_rate": 0.8233,
+        "abstention_rate": 0.1767,
+        "auto_error_rate": 0.0536,
+        "default_cost_per_doc": 3.401
+      },
+      {
+        "threshold": 0.8,
+        "auto_route_rate": 0.7658,
+        "abstention_rate": 0.2342,
+        "auto_error_rate": 0.0501,
+        "default_cost_per_doc": 3.598
+      },
+      {
+        "threshold": 0.85,
+        "auto_route_rate": 0.7142,
+        "abstention_rate": 0.2858,
+        "auto_error_rate": 0.0362,
+        "default_cost_per_doc": 3.449
+      },
+      {
+        "threshold": 0.9,
+        "auto_route_rate": 0.6567,
+        "abstention_rate": 0.3433,
+        "auto_error_rate": 0.0292,
+        "default_cost_per_doc": 3.609
+      },
+      {
+        "threshold": 0.95,
+        "auto_route_rate": 0.54,
+        "abstention_rate": 0.46,
+        "auto_error_rate": 0.0247,
+        "default_cost_per_doc": 4.28
+      }
+    ]
+  },
+  "governance": {
+    "policy_version": "1.0.0",
+    "framework": "SR 11-7 / Internal MRM NLP Validation Standard",
+    "overall_rating": "RED",
+    "decision": "REJECTED_REMEDIATION_REQUIRED",
+    "summary": "4 critical control(s) breached RED threshold; remediation required before deployment.",
+    "counts": {
+      "GREEN": 4,
+      "AMBER": 1,
+      "RED": 4
+    },
+    "gates": [
+      {
+        "gate_id": "out_of_time_macro_f1",
+        "description": "Champion out-of-time Macro-F1 performance",
+        "direction": "higher_is_better",
+        "observed": 0.6308,
+        "threshold_target": ">= 0.720",
+        "triggered_band": "< 0.650",
+        "status": "RED",
+        "remediation": "Re-evaluate feature representation, class imbalance weighting, or taxonomy consolidation."
+      },
+      {
+        "gate_id": "baseline_lift_macro_f1",
+        "description": "Champion Macro-F1 lift over TF-IDF Logistic Regression baseline",
+        "direction": "higher_is_better",
+        "observed": 0.0091,
+        "threshold_target": ">= 0.005",
+        "triggered_band": ">= 0.005",
+        "status": "GREEN",
+        "remediation": "Control satisfied."
+      },
+      {
+        "gate_id": "expected_calibration_error",
+        "description": "Post-calibration Expected Calibration Error (ECE) on out-of-time test split",
+        "direction": "lower_is_better",
+        "observed": 0.0278,
+        "threshold_target": "<= 0.045",
+        "triggered_band": "<= 0.045",
+        "status": "GREEN",
+        "remediation": "Control satisfied."
+      },
+      {
+        "gate_id": "conformal_coverage_error",
+        "description": "Absolute gap between empirical conformal set coverage and nominal (1 - alpha)",
+        "direction": "lower_is_better",
+        "observed": 0.0192,
+        "threshold_target": "<= 0.035",
+        "triggered_band": "<= 0.035",
+        "status": "GREEN",
+        "remediation": "Control satisfied."
+      },
+      {
+        "gate_id": "max_slice_f1_gap",
+        "description": "Maximum Macro-F1 shortfall of any operational slice vs. overall test Macro-F1",
+        "direction": "lower_is_better",
+        "observed": 0.1343,
+        "threshold_target": "<= 0.080",
+        "triggered_band": "(0.080, 0.140]",
+        "status": "AMBER",
+        "remediation": "Audit underperforming slice (channel/length/region), inspect label noise, and consider routing overrides."
+      },
+      {
+        "gate_id": "perturbation_flip_rate",
+        "description": "Worst-case prediction flip rate across typo, case, and redaction-masking stress tests",
+        "direction": "lower_is_better",
+        "observed": 0.0125,
+        "threshold_target": "<= 0.080",
+        "triggered_band": "<= 0.080",
+        "status": "GREEN",
+        "remediation": "Control satisfied."
+      },
+      {
+        "gate_id": "max_feature_psi",
+        "description": "Peak Population Stability Index (PSI) across structural input features in monitoring cohorts",
+        "direction": "lower_is_better",
+        "observed": 0.5597,
+        "threshold_target": "<= 0.100",
+        "triggered_band": "> 0.250",
+        "status": "RED",
+        "remediation": "Investigate upstream intake channel or CFPB narrative length/redaction policy changes."
+      },
+      {
+        "gate_id": "max_embedding_drift",
+        "description": "Peak semantic embedding centroid cosine drift across monitoring cohorts",
+        "direction": "lower_is_better",
+        "observed": 0.0815,
+        "threshold_target": "<= 0.040",
+        "triggered_band": "> 0.080",
+        "status": "RED",
+        "remediation": "Review emerging complaint themes for novel financial products/scams and schedule model refresh."
+      },
+      {
+        "gate_id": "rolling_f1_degradation",
+        "description": "Maximum drop in monthly monitoring Macro-F1 relative to out-of-time test baseline",
+        "direction": "lower_is_better",
+        "observed": 0.1739,
+        "threshold_target": "<= 0.040",
+        "triggered_band": "> 0.080",
+        "status": "RED",
+        "remediation": "Initiate out-of-cycle retraining and tighten human-review abstention floor."
+      }
+    ]
+  },
+  "generated_at": "2026-11-30 06:52 UTC",
+  "reports_markdown": {
+    "validation_report": "# ModelGuard \u2014 SR 11-7 Model Validation Report\n\n**Generated (UTC):** 2026-11-30 06:52 UTC\n**Champion Model:** Hybrid Fusion (TF-IDF + MiniLM-L6-v2) (`hybrid_fusion`)\n**Governance Framework:** SR 11-7 / Internal MRM NLP Validation Standard (v1.0.0)\n**Overall Validation Decision:** **REJECTED_REMEDIATION_REQUIRED (RED)**\n\n> 4 critical control(s) breached RED threshold; remediation required before deployment.\n\n---\n\n## 1. Executive Summary & Governance Scorecard\n\n| Control Gate | Observed | Green Target | Status | Action / Remediation |\n|---|---:|---:|:---:|---|\n| Champion out-of-time Macro-F1 performance | `0.6308` | `>= 0.720` | **RED** | Re-evaluate feature representation, class imbalance weighting, or taxonomy consolidation. |\n| Champion Macro-F1 lift over TF-IDF Logistic Regression baseline | `0.0091` | `>= 0.005` | **GREEN** | Control satisfied. |\n| Post-calibration Expected Calibration Error (ECE) on out-of-time test split | `0.0278` | `<= 0.045` | **GREEN** | Control satisfied. |\n| Absolute gap between empirical conformal set coverage and nominal (1 - alpha) | `0.0192` | `<= 0.035` | **GREEN** | Control satisfied. |\n| Maximum Macro-F1 shortfall of any operational slice vs. overall test Macro-F1 | `0.1343` | `<= 0.080` | **AMBER** | Audit underperforming slice (channel/length/region), inspect label noise, and consider routing overrides. |\n| Worst-case prediction flip rate across typo, case, and redaction-masking stress tests | `0.0125` | `<= 0.080` | **GREEN** | Control satisfied. |\n| Peak Population Stability Index (PSI) across structural input features in monitoring cohorts | `0.5597` | `<= 0.100` | **RED** | Investigate upstream intake channel or CFPB narrative length/redaction policy changes. |\n| Peak semantic embedding centroid cosine drift across monitoring cohorts | `0.0815` | `<= 0.040` | **RED** | Review emerging complaint themes for novel financial products/scams and schedule model refresh. |\n| Maximum drop in monthly monitoring Macro-F1 relative to out-of-time test baseline | `0.1739` | `<= 0.040` | **RED** | Initiate out-of-cycle retraining and tighten human-review abstention floor. |\n\n\n---\n\n## 2. Data Provenance, Contracts & Zero-Leakage Temporal Design\n\n- **Data Source:** Official CFPB Consumer Complaint Database (public narrative-bearing complaints only).\n- **Retained Records:** 8200 complaints across 7 canonical product categories.\n- **Data Quality Contracts Passed:** `True`\n\n| Temporal Split | Date Range | Row Count | Role |\n|---|---|---:|---|\n| `train` | 2023-01-19 \u2192 2024-06-30 | 3600 | Model Fitting |\n| `calibration` | 2024-07-01 \u2192 2024-12-31 | 1200 | Temperature Scaling & Conformal Quantile |\n| `test` | 2025-01-01 \u2192 2025-06-17 | 1200 | Unbiased Out-of-Time Benchmark |\n| `monitor` | 2025-07-01 \u2192 2026-05-29 | 2200 | Monthly Production Drift Replay |\n\n\n---\n\n## 3. Champion vs. Challenger Benchmark (Out-of-Time Test Split)\n\n| Model | Family | Macro-F1 | Weighted-F1 | Accuracy | ECE (Before \u2192 After) | Conformal Cov. | Avg Set Size | Latency P50 (ms) | Est. Cost / 1k |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n| **Hybrid Fusion (TF-IDF + MiniLM-L6-v2)** | Lexical + Semantic Ensemble | 0.6308 | 0.8454 | 0.8567 | 0.0715 \u2192 0.0278 | 0.881 | 1.05 | 9.61 | $0.0030 |\n| TF-IDF + Calibrated LinearSVC | Lexical Margin | 0.6303 | 0.8451 | 0.8575 | 0.0581 \u2192 0.0339 | 0.888 | 1.06 | 9.51 | $0.0005 |\n| TF-IDF + Logistic Regression (Baseline) | Lexical Linear | 0.6217 | 0.8086 | 0.7950 | 0.0611 \u2192 0.0503 | 0.853 | 1.14 | 3.98 | $0.0005 |\n| MiniLM-L6-v2 Embeddings + Logistic Regression | Semantic Linear | 0.5788 | 0.7816 | 0.7483 | 0.0496 \u2192 0.0496 | 0.885 | 1.53 | 0.22 | $0.0030 |\n| MiniLM-L6-v2 Embeddings + LightGBM | Semantic GBDT | 0.5707 | 0.8292 | 0.8442 | 0.1121 \u2192 0.0321 | 0.867 | 1.06 | 1.44 | $0.0030 |\n\n\n*Optional Zero-Shot LLM Challenger:* Skipped (`Set MODELGUARD_LLM_API_URL (OpenAI-compatible or Ollama) to run live LLM challenger benchmark.`).\n\n\n### Per-Class Performance (Champion)\n\n| Canonical Product | Precision | Recall | F1 | Support |\n|---|---:|---:|---:|---:|\n| Checking & Savings | 0.6667 | 0.8333 | 0.7407 | 36 |\n| Consumer & Student Loans | 0.7333 | 0.5500 | 0.6286 | 40 |\n| Credit Card | 0.5000 | 0.4571 | 0.4776 | 35 |\n| Credit Reporting | 0.9006 | 0.9522 | 0.9257 | 942 |\n| Debt Collection | 0.6027 | 0.4444 | 0.5116 | 99 |\n| Money Transfers & P2P | 0.6000 | 0.1935 | 0.2927 | 31 |\n| Mortgage | 0.9286 | 0.7647 | 0.8387 | 17 |\n\n\n---\n\n## 4. Calibration & Conformal Abstention Control\n\n- **Temperature Scaling ($T$):** `0.7073` reduced out-of-time ECE from `0.0715` to `0.0278` (Brier score `0.2008`).\n- **Split Conformal Guarantee ($\\alpha = 0.1$):** Target marginal coverage `0.9` vs. empirical out-of-time coverage **`0.8808`** (average set size `1.0542`).\n- **Selective Triage Benefit:** Routing `92.7%` of complaints automatically achieves **`88.85%`** accuracy, while deferring `7.3%` ambiguous/low-confidence cases (where top-1 accuracy is only `45.45%`) to human analysts.\n\n---\n\n## 5. Sub-Population Slice Disparity & Perturbation Stress Tests\n\n- **Worst Slice Macro-F1 Gap:** `0.1343` (`Narrative Length: Short (<=60w)`) vs. overall test Macro-F1 `0.6308`.\n- **Worst Invariance Perturbation Flip Rate:** `1.25%` (n=400).\n\n| Stress Test | Flip Rate | Perturbed Macro-F1 | F1 Delta | Mean Max Prob Shift |\n|---|---:|---:|---:|---:|\n| Typo Injection (5% adjacent character swaps) | 0.50% | 0.5564 | +0.0058 | 0.0088 |\n| Case & Punctuation Stripping | 1.25% | 0.5599 | +0.0092 | 0.0127 |\n| CFPB Redaction Token Removal (XXXX stripped) | 1.25% | 0.5394 | -0.0112 | 0.0192 |\n| Narrative Truncation (first 50% of words) | 7.00% | 0.5897 | +0.0390 | 0.0735 |\n\n\n---\n\n## 6. Temporal Production Drift Replay (11 Monthly Cohorts)\n\n- **Reference Out-of-Time Macro-F1:** `0.6308`\n- **Peak Feature PSI:** `0.5597`\n- **Peak Semantic Embedding Centroid Shift:** `0.08149`\n- **Peak Rolling Macro-F1 Degradation:** `0.1739`\n- **Drift Alerts Triggered:** 10\n\n### Top Emerging Complaint Themes (Monitor vs. Reference Growth)\n\n| Emerging Theme | Dominant Product | Ref Share | Monitor Share | Growth (pp) | Status |\n|---|---|---:|---:|---:|:---:|\n| Bank / Card / Money | Checking & Savings | 11.82% | 21.59% | +9.77pp | **EMERGING** |\n| Debt / Collection / Validation | Debt Collection | 6.57% | 12.86% | +6.30pp | **EMERGING** |\n| Loan / Payment / Mortgage | Consumer & Student Loans | 9.08% | 14.73% | +5.64pp | **EMERGING** |\n| Credit / Information / Reporting | Credit Reporting | 11.43% | 13.36% | +1.93pp | **EMERGING** |\n| Accounts / Credit / Report | Credit Reporting | 9.67% | 9.32% | -0.35pp | **STABLE** |\n| Late / Payment / Payments | Credit Reporting | 5.87% | 3.95% | -1.91pp | **DECLINING** |\n\n\n\n---\n\n## 7. v1 \u2192 v2 Remediation Proof (Adaptive Conformal Inference & Out-of-Cycle Rolling Retrain)\n\n- **Adaptive Conformal Inference (ACI, $\\gamma=0.15$):** Updating the conformal quantile online across monthly feedback windows recovered post-drift 2026 empirical coverage from **`59.9%`** (v1 static) to **`90.2%`** (v2 ACI, nominal `90%`).\n- **Out-of-Cycle Rolling Retrain (`2024-07 \u2192 2026-01`, evaluated on `2026-03 \u2192 2026-05`, n=600):**\n  - Macro-F1: `0.5733` \u2192 **`0.7158`** (`+0.1425`)\n  - Accuracy: `52.33%` \u2192 **`74.50%`** (`+22.17pp`)\n  - Conformal Coverage: `60.7%` \u2192 **`90.5%`**\n\n\n\n---\n\n## 8. Known Limitations & Responsible-AI Safeguards\n\n1. **CFPB Selection Bias (Critical):** Per CFPB documentation, the Consumer Complaint Database is *not* a representative statistical sample of all U.S. consumer financial experiences. Outputs must never be presented as measuring population-level harm prevalence.\n2. **Narrative Consent Bias:** Only complaints where consumers opted in to publish narratives are modeled; non-narrative complaints may exhibit different product distributions.\n3. **Conformal Exchangeability Assumption:** Coverage guarantees hold strictly under exchangeability. Under sudden regulatory or product-mix shifts, rolling empirical coverage must be monitored and recalibrated.\n4. **No PII Re-Identification:** ModelGuard uses strictly public CFPB fields and explicitly stress-tests removal of `XXXX` redaction markers to prevent spurious reliance on masking patterns.",
+    "model_card": "# Model Card \u2014 ModelGuard Financial Complaint Triage Classifier\n\n## Model Details\n- **Model Name:** Hybrid Fusion (TF-IDF + MiniLM-L6-v2) (`hybrid_fusion`)\n- **Version:** 0.1.0\n- **Generated (UTC):** 2026-11-30 06:52 UTC\n- **Governance Status:** **REJECTED_REMEDIATION_REQUIRED (RED)**\n- **Task:** Multi-class consumer financial complaint routing across 7 canonical product categories with conformal abstention and OOD gating.\n\n## Intended Use\n- **Primary Use:** Assist financial-services complaint intake & compliance teams by routing clear narratives automatically while escalating ambiguous, low-confidence, or out-of-distribution narratives to human specialists.\n- **Out-of-Scope Uses:**\n  - Measuring market-wide incidence of consumer harm (CFPB complaints are self-selected).\n  - Automated adverse credit, underwriting, or legal determinations without human review.\n  - Attributing fault or regulatory violations to named institutions.\n\n## Evaluation Summary (Strict Out-of-Time Test Split)\n- **Macro-F1:** `0.6308` (Baseline TF-IDF LogReg: `0.6217`, Lift: `+0.0091`)\n- **Post-Calibration ECE:** `0.0278` (reduced from `0.0715`)\n- **Conformal Coverage ($\\alpha=0.1$):** `0.8808` (target `0.9`)\n- **Auto-Routed Accuracy:** `88.85%` across `92.7%` of volume (`7.3%` escalated to human review)\n\n## Where This System Should NOT Be Trusted\n1. **Multi-Product Narratives:** Complaints spanning overlapping products (e.g., a debt collector reporting an unauthorized credit card on a credit report) legitimately belong to multiple categories; rely on the conformal prediction set rather than forcing a single hard label.\n2. **Novel / Emerging Financial Products:** New scam vectors, fintech instruments, or post-cutoff policy shifts trigger elevated semantic OOD distance (`> 0.6308`) and must be reviewed by analysts until recalibrated.\n3. **Underperforming Operational Slices:** The worst-performing observed slice was **Narrative Length: Short (<=60w)** (Macro-F1 gap `0.1343`). Apply lower auto-routing confidence tolerance or mandatory QA sampling on sparse channels and very short narratives.\n4. **Non-English or Severely Truncated Narratives:** Training data consists primarily of English-language narratives of at least 40 characters; accuracy degrades noticeably under heavy truncation (`50%` truncation stress test F1 delta: `0.039`).\n\n## Data Privacy & Ethics\n- Trained exclusively on publicly released CFPB Consumer Complaint Database fields.\n- Zero attempts at consumer re-identification; redaction-token removal stress tests verify the classifier does not rely heavily on CFPB `XXXX` redaction artifacts (flip rate: `1.25%`)."
+  }
+}
