@@ -6,12 +6,12 @@ from pathlib import Path
 
 import yaml
 from fastapi.testclient import TestClient
-from tests.conftest import build_synthetic_raw_cfpb
 
 from modelguard.api.app import ModelGuardService, create_app
 from modelguard.cli import run_full_pipeline
 from modelguard.config import PipelineConfig
 from modelguard.models.embeddings import HashingEmbeddingEncoder
+from tests.conftest import build_synthetic_raw_cfpb
 
 
 def test_full_pipeline_and_api_endpoints(
