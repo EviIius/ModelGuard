@@ -1,31 +1,61 @@
-# ModelGuard — Financial Complaint NLP, Conformal Abstention & SR 11-7 Validation Platform
+# ModelGuard — Universal SR 11-7 ML Validation Workbench & Financial Complaint NLP Platform
 
-> **Business & Model Risk Question:** Can a consumer financial complaint triage system automatically route clear narratives to the right product desk while mathematically guaranteeing uncertainty coverage, rejecting out-of-distribution inputs, detecting real-world post-deployment drift, and auditing itself against SR 11-7-inspired Model Risk Management controls?
+> **What It Does:** Drop in **any binary or multi-class classifier's predictions CSV** (right in the browser on GitHub Pages or via `modelguard audit`) to run post-hoc Temperature Scaling, Split Conformal Prediction, sub-population slice disparity audits, PSI drift monitoring, and auto-generated SR 11-7 validation reports — anchored by a full end-to-end **2023–2026 CFPB Consumer Complaint NLP case study** proving **v1 Drift Detection (`RED`) → v2 Remediation (`+14.25pp` Macro-F1, `90.5%` conformal coverage, `\$305k/yr` ROI)**.
 
 ---
 
-## Key Empirical Findings (Real CFPB Corpus, 2023–2026)
+## 1. Flagship Proof: CFPB v1 (`RED`) → v2 Remediated (`2023–2026`, 8,200 Real Narratives)
 
-Evaluated on **8,200 real verbatim CFPB consumer complaint narratives** across **41 monthly cohorts (`2023-01` → `2026-05`)** using strict zero-leakage chronological splits (`train`: 2023-01–2024-06, `calibration`: 2024-07–2024-12, `test`: 2025-01–2025-06, `monitor`: 2025-07–2026-05):
+Trained and audited across **41 chronological monthly cohorts (`2023-01` → `2026-05`)** with zero temporal leakage (`train`: 2023-01–2024-06, `calibration`: 2024-07–2024-12, `test`: 2025-01–2025-06, `monitor`: 2025-07–2026-05):
 
-| Model | Family | OOT Macro-F1 | Weighted-F1 | Accuracy | ECE (Before → After) | Conformal Cov. ($\alpha=0.10$) | Avg Set Size | P50 Latency | Est. $/1k |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Hybrid Fusion (TF-IDF + MiniLM-L6-v2)** | Lexical + Semantic Ensemble | **0.6308** | **0.8454** | 85.67% | 0.0715 → **0.0278** | 88.1% | 1.05 | 10.1 ms | $0.0030 |
-| TF-IDF + Calibrated LinearSVC | Lexical Margin | 0.6303 | 0.8451 | **85.75%** | 0.0581 → 0.0339 | **88.8%** | 1.06 | 9.2 ms | $0.0005 |
-| TF-IDF + Logistic Regression *(Baseline)* | Lexical Linear | 0.6217 | 0.8086 | 79.50% | 0.0611 → 0.0503 | 85.3% | 1.14 | 3.9 ms | $0.0005 |
-| MiniLM-L6-v2 + Logistic Regression | Semantic Linear | 0.5788 | 0.7816 | 74.83% | 0.0496 → 0.0496 | 88.5% | 1.53 | 0.2 ms | $0.0030 |
-| MiniLM-L6-v2 + LightGBM | Semantic GBDT | 0.5707 | 0.8292 | 84.42% | 0.1121 → 0.0321 | 86.7% | 1.06 | 1.5 ms | $0.0030 |
+### v1 Champion vs. Challenger Benchmark (Out-of-Time Test: `2025-H1`)
 
-### Why This Project Matters (Honest MRM Verdict: `REJECTED_REMEDIATION_REQUIRED`)
+| Model | Family | Macro-F1 | Accuracy | ECE (Before → After) | Conformal Cov. ($\alpha=0.10$) | Avg Set | P50 Latency | Est. $/1k |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **Hybrid Fusion (TF-IDF + MiniLM-L6-v2)** | Lexical + Semantic Ensemble | **0.6308** | 85.67% | 0.0715 → **0.0278** | 88.1% | 1.05 | 9.6 ms | $0.0030 |
+| TF-IDF + Calibrated LinearSVC | Lexical Margin | 0.6303 | **85.75%** | 0.0581 → 0.0339 | **88.8%** | 1.06 | 9.5 ms | $0.0005 |
+| TF-IDF + Logistic Regression *(Baseline)* | Lexical Linear | 0.6217 | 79.50% | 0.0611 → 0.0503 | 85.3% | 1.14 | 4.0 ms | $0.0005 |
+| MiniLM-L6-v2 + Logistic Regression | Semantic Linear | 0.5788 | 74.83% | 0.0496 → 0.0496 | 88.5% | 1.53 | 0.2 ms | $0.0030 |
+| MiniLM-L6-v2 + LightGBM | Semantic GBDT | 0.5707 | 84.42% | 0.1121 → 0.0321 | 86.7% | 1.06 | 1.4 ms | $0.0030 |
 
-Rather than cherry-picking an easy synthetic benchmark to force an all-green badge, **ModelGuard's automated SR 11-7 gate suite legitimately issued a `RED` remediation verdict** on real CFPB data by surfacing four concrete production risks:
+### Closing the SR 11-7 Loop: Drift Caught (`RED`) → v2 Remediation Verified (`2026-03`–`2026-05` Holdout)
 
-1. **Calibration & Conformal Abstention Work as Designed (`GREEN`):** Temperature scaling ($T = 0.707$) cut out-of-time ECE by **61%** (`0.0715 → 0.0278`), and Split Conformal Prediction achieved **88.1%** empirical coverage (nominal 90%). Auto-routing `92.7%` of complaints reached **88.85% accuracy**, while the `7.3%` deferred to human review had only **45.45% top-1 accuracy**.
-2. **Spurious Redaction Independence Verified (`GREEN`):** Stripping all CFPB `XXXX` redaction tokens across 400 test complaints flipped only **1.25%** of predictions (`0.50%` under 5% typo noise), confirming the classifier does not rely on masking artifacts.
-3. **Minority-Class & Short-Narrative Vulnerability Caught (`RED` / `AMBER`):** Because `Credit Reporting` represents **78.5%** of 2025-H1 complaints, minority `Money Transfers & P2P` achieved only `0.293` F1 (pulling Macro-F1 to `0.6308` vs. the `0.720` gate), and short narratives (`<= 60` words) lagged overall Macro-F1 by `0.134`.
-4. **Real 2025–2026 Production Distribution Shift Caught (`RED`):** Replaying 11 monthly post-cutoff cohorts (`2025-07` → `2026-05`) detected a sharp real-world shift in January 2026 (**Peak Feature PSI = `0.5597`**, **MiniLM Centroid Shift = `0.0815`**, **Rolling Macro-F1 Drop = `-0.1739`**), driven by rising `Bank / Card / Money` (+9.77pp), `Debt / Collection / Validation` (+6.30pp), and `Loan / Payment / Mortgage` (+5.64pp) complaint volumes.
+In **January 2026**, real CFPB complaint mix shifted sharply toward `Bank / Card / Money` (+9.77pp) and `Debt / Collection / Validation` (+6.30pp). ModelGuard's SR 11-7 monitor caught the break (**Feature PSI = `0.5597`**, **MiniLM Centroid Shift = `0.0815`**, static coverage collapsing to `59.9%`) and triggered two engineered remediations evaluated strictly out-of-time on **`2026-03` → `2026-05` (`n = 600`)**:
 
-Full auto-generated governance artifacts live in [reports/validation_report.md](reports/validation_report.md) and [reports/model_card.md](reports/model_card.md).
+| Control / Metric | v1 (Static Pre-Drift) | v2 (ACI + Rolling Retrain) | Measured Impact |
+|---|---:|---:|---:|
+| **Post-Drift Conformal Coverage (`2026-01`–`05`, ACI)** | 59.9% | **90.2%** | **+30.3pp** (restored to 90% nominal target) |
+| **Holdout Macro-F1 (`2026-03`–`05`)** | 0.5733 | **0.7158** | **+14.25pp** (`Debt Collection` +35.0pp, `Money Transfers` +29.1pp) |
+| **Holdout Accuracy (`2026-03`–`05`)** | 52.33% | **74.50%** | **+22.17pp** |
+| **Holdout Calibration Error (ECE)** | 0.2083 | **0.0308** | **-85.2%** calibration error reduction |
+| **Holdout Conformal Coverage (`2026-03`–`05`)** | 60.7% | **90.5%** | **+29.8pp** |
+| **Optimal Abstention Economics** (`$45` misroute / `$8` review / 100k vol) | `$6.45`/doc (naive auto) | **`$3.40`/doc** (75% cutoff, 17.7% escalated) | **`$305,000`/yr saved** (-47% operating cost) |
+
+Additional controls verified on real data:
+- **Redaction Robustness:** Removing all CFPB `XXXX` redaction tokens across 400 test complaints flipped only **1.25%** of predictions (`0.50%` under 5% typos).
+- **Live Semantic OOD Gate:** Non-financial text scores `cosine_distance = 0.9295 > 0.6308` (99.9th calibration percentile) and is blocked via `ABSTAIN_HUMAN_REVIEW`.
+
+Full auto-generated reports: [reports/validation_report.md](reports/validation_report.md) · [reports/model_card.md](reports/model_card.md).
+
+---
+
+## 2. Use ModelGuard on Your Own Model (BYO-CSV Workbench)
+
+You do **not** need CFPB data to use ModelGuard. Audit any binary or multi-class classifier (fraud, credit risk, churn, support NLP) in two ways:
+
+### Option A — Zero-Backend Browser Workbench (GitHub Pages Ready)
+Open the **Audit Your Own Data (CSV)** tab in the React Governance Console:
+- Drag and drop any `.csv` with `y_true` + `prob` (binary) or `prob_<class>` columns + optional `date` & categorical slice columns (or click one of the 2 built-in sample CSVs).
+- Runs **100% client-side in TypeScript** (Golden-Section Temperature Scaling, Split Conformal LAC, Slice Disparity, Monthly PSI Drift, live SR 11-7 threshold sliders, and 1-click Markdown Validation Report export).
+
+### Option B — Python CLI & FastAPI Endpoint
+```bash
+# Audit any local CSV or Parquet predictions file from the CLI
+uv run modelguard audit path/to/my_predictions.csv --alpha 0.10 --output-json audit.json
+
+# Or POST a CSV to the FastAPI service
+curl -X POST http://localhost:8000/api/audit/csv -F "file=@my_predictions.csv"
+```
 
 ---
 
@@ -33,70 +63,39 @@ Full auto-generated governance artifacts live in [reports/validation_report.md](
 
 ```mermaid
 flowchart LR
-    A["CFPB Narrative Archive (2023–2026)"] --> B["Ingestion & Zero-Leakage Contracts"]
-    B --> C["Temporal Splits: Train / Cal / Test / Monitor"]
-    C --> D["5-Challenger Benchmark + MLflow SQLite"]
-    C --> E["Temperature Scaling & Split Conformal"]
-    D --> E
-    E --> F["Champion Artifact + OOD Centroids"]
-    F --> G["SR 11-7 Slice & Perturbation Audit"]
-    F --> H["Monthly PSI, MMD Drift & c-TF-IDF Themes"]
-    G --> I["Validation Report, Model Card & JSON Bundle"]
-    H --> I
-    F --> J["FastAPI Triage & Governance API"]
-    I --> J
-    J --> K["React 19 + TypeScript Governance Console"]
+    A["CFPB Archive (2023–2026) OR Any BYO Predictions CSV"] --> B["Zero-Leakage Temporal Contracts"]
+    B --> C["5-Challenger Benchmark + MLflow SQLite"]
+    C --> D["Temperature Scaling + Split Conformal / ACI"]
+    D --> E["SR 11-7 Slice, Perturbation & Drift Audit"]
+    E --> F["v1 -> v2 Remediation & Dollar ROI Optimizer"]
+    F --> G["Validation Report, Model Card & JSON Bundle"]
+    G --> H["FastAPI API + GitHub-Pages-Ready React Console"]
 ```
-
-### Key Capabilities
-
-- **Zero-Leakage Temporal Pipeline (`src/modelguard/data/`):** Enforces schema, deduplication, and strict chronological ordering (`max(train) < min(cal) <= max(cal) < min(test) < min(monitor)`) before a single model trains.
-- **CPU-Optimized Modern NLP (`src/modelguard/models/`):** Combines Word+Char TF-IDF linear models with ONNX-accelerated `sentence-transformers/all-MiniLM-L6-v2` embeddings (`fastembed`, length-sorted batching, SHA-256 disk caching), LightGBM, and a calibrated Hybrid Lexical-Semantic Fusion champion — plus an optional OpenAI-compatible/Ollama zero-shot LLM challenger adapter.
-- **Uncertainty & OOD Gating (`calibration.py`, `conformal.py`, `attributions.py`):** Post-hoc Temperature Scaling, Split Conformal Prediction (LAC/APS), exact per-token linear TF-IDF attributions mapped to character highlight spans, and 99th-percentile cosine distance OOD rejection (tested live: non-financial text triggers `cosine_distance = 0.913 > 0.631` → `ABSTAIN_HUMAN_REVIEW`).
-- **SR 11-7 Validation & Drift Engine (`validation/`, `monitoring/`, `topics/`):** Versioned YAML governance policy (`configs/governance_thresholds.yaml`), 4-dimension slice disparity audits, 4-way perturbation stress tests, monthly PSI + RBF-MMD + cosine centroid shift replay, and c-TF-IDF emerging theme clustering.
-- **Interactive Governance Console (`frontend/`):** React 19 + TypeScript + Vite + Recharts UI with 4 views (*Scorecard & Challengers*, *Live Triage Sandbox*, *Drift & Emerging Themes*, *Slice Audit & Model Card*), supporting both live FastAPI inference and static snapshot hosting.
 
 ---
 
-## Limitations & Responsible-AI Disclosure
+## Responsible-AI & CFPB Selection-Bias Disclosure
 
-- **CFPB Selection Bias:** Per the Consumer Financial Protection Bureau, the Consumer Complaint Database is *not* a statistically representative sample of all consumer financial experiences. ModelGuard outputs must never be interpreted as measuring population-level consumer harm prevalence.
-- **Narrative Consent Bias:** Modeling is restricted to public complaints where consumers opted in to publish narratives.
-- **Data Provenance Note (2026):** Because the live CFPB Search API and bulk CSV no longer serve the `Consumer complaint narrative` column in 2026, ModelGuard ingests real verbatim historical CFPB narratives from the public Hugging Face Parquet archive (`Mouwiya/cfpb-consumer-complaints`, spanning through `2026-06`) while retaining official CFPB API client support.
-- **No PII Re-Identification:** Only public CFPB fields are used; zero re-identification is attempted.
+- **Non-Representative Sample:** Per CFPB documentation, the Consumer Complaint Database is *not* a statistically representative sample of all U.S. consumer financial experiences. ModelGuard must never be used to estimate population-level consumer harm prevalence.
+- **Data Provenance Note (2026):** Because the live 2026 CFPB Search API and bulk CSV no longer serve the `Consumer complaint narrative` column, ModelGuard ingests verbatim historical CFPB narratives from the public Hugging Face Parquet archive (`Mouwiya/cfpb-consumer-complaints`, spanning through `2026-06`) while retaining official CFPB API client support.
+- **No PII Re-Identification:** Exclusively uses public fields; zero re-identification attempted.
 
 ---
 
 ## Quickstart & Reproducibility
 
-### 1. Setup Environment
 ```bash
+# 1. Setup
 uv sync
 cd frontend && npm install && cd ..
-```
 
-### 2. Run Full Pipeline (Ingest → Train → Calibrate → Audit → Drift → Reports)
-```bash
+# 2. Run full CFPB pipeline (Ingest -> Train -> Audit -> Drift -> v2 Remediation -> Reports)
 make pipeline
-```
-*(Optional: set `MODELGUARD_LLM_API_URL`, `MODELGUARD_LLM_API_KEY`, and `MODELGUARD_LLM_MODEL` to include the live zero-shot LLM challenger benchmark.)*
 
-### 3. Launch Live API & Governance Console
-```bash
-# Terminal 1: FastAPI backend (serves compiled frontend when frontend/dist exists)
+# 3. Serve live FastAPI + React Governance Console (or `docker compose up --build`)
 make frontend-build
 make serve
 
-# Or run via Docker Compose
-docker compose up --build
-```
-Open `http://localhost:8000` (API docs at `http://localhost:8000/docs`).
-
-### 4. Run Automated Tests & Linters
-```bash
+# 4. Run all automated checks (ruff + 15 pytest tests + frontend tsc/build/Vitest)
 make check
-# Equivalent to:
-#   uv run ruff check src tests
-#   uv run pytest -v
-#   cd frontend && npm run build && npm test
 ```

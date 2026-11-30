@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   CartesianGrid,
   Legend,
@@ -16,9 +17,27 @@ interface Props {
 }
 
 export function ScorecardTab({ bundle }: Props) {
-  const { governance, modeling, data_quality } = bundle;
+  const { governance, modeling, data_quality, remediation } = bundle;
   const cal = modeling.champion_calibration;
   const conf = modeling.champion_conformal;
+
+  const [misrouteCost, setMisrouteCost] = useState<number>(45);
+  const [reviewCost, setReviewCost] = useState<number>(8);
+  const [annualVolume, setAnnualVolume] = useState<number>(100000);
+
+  // Compute live Dollar ROI across abstention thresholds from real test error rates
+  const roiPoints = (remediation?.roi_curve ?? []).map((pt) => {
+    const costPerDoc =
+      pt.auto_route_rate * pt.auto_error_rate * misrouteCost + pt.abstention_rate * reviewCost;
+    return { ...pt, costPerDoc };
+  });
+  const naiveAutoCostPerDoc = (1 - conf.overall_accuracy) * misrouteCost;
+  const bestRoi = roiPoints.length
+    ? roiPoints.reduce((best, cur) => (cur.costPerDoc < best.costPerDoc ? cur : best), roiPoints[0])
+    : null;
+  const annualSavings = bestRoi
+    ? Math.max(0, (naiveAutoCostPerDoc - bestRoi.costPerDoc) * annualVolume)
+    : 0;
 
   const reliabilityData = cal.reliability_after
     .map((afterBin, i) => {
@@ -100,6 +119,114 @@ export function ScorecardTab({ bundle }: Props) {
           </div>
         </div>
       </div>
+
+      {remediation && (
+        <div className="two-col">
+          <section className="panel">
+            <div className="panel-header">
+              <div>
+                <h2 className="panel-title">v1 → v2 SR 11-7 Remediation Proof</h2>
+                <p className="panel-desc">
+                  Measured impact of Adaptive Conformal Inference (ACI) &amp; out-of-cycle rolling
+                  retraining triggered after the Jan 2026 drift alarm.
+                </p>
+              </div>
+              <span className="pill GREEN">REMEDIATION VERIFIED</span>
+            </div>
+            <div className="kpi-grid" style={{ gridTemplateColumns: "1fr 1fr" }}>
+              <div className="kpi-card">
+                <div className="kpi-label">2026 Post-Drift Coverage</div>
+                <div className="kpi-value" style={{ fontSize: 20 }}>
+                  {(remediation.aci.post_drift_2026_v1_coverage * 100).toFixed(1)}% →{" "}
+                  {(remediation.aci.post_drift_2026_v2_coverage * 100).toFixed(1)}%
+                </div>
+                <div className="kpi-sub">
+                  v2 ACI recovers coverage toward 90% target (avg set {remediation.aci.v2_avg_set_size})
+                </div>
+              </div>
+              {remediation.rolling_retrain.status === "evaluated" && (
+                <div className="kpi-card">
+                  <div className="kpi-label">2026-03..05 Holdout Macro-F1</div>
+                  <div className="kpi-value" style={{ fontSize: 20 }}>
+                    {(remediation.rolling_retrain.v1_macro_f1! * 100).toFixed(1)}% →{" "}
+                    {(remediation.rolling_retrain.v2_macro_f1! * 100).toFixed(1)}%
+                  </div>
+                  <div className="kpi-sub">
+                    {remediation.rolling_retrain.macro_f1_lift! >= 0 ? "+" : ""}
+                    {(remediation.rolling_retrain.macro_f1_lift! * 100).toFixed(2)}pp lift · Acc{" "}
+                    {(remediation.rolling_retrain.v1_accuracy! * 100).toFixed(1)}% →{" "}
+                    {(remediation.rolling_retrain.v2_accuracy! * 100).toFixed(1)}%
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="panel">
+            <div className="panel-header">
+              <div>
+                <h2 className="panel-title">Business Cost &amp; ROI Abstention Optimizer</h2>
+                <p className="panel-desc">
+                  Translates calibrated uncertainty into optimal human-escalation economics.
+                </p>
+              </div>
+              {bestRoi && (
+                <span className="pill GREEN">
+                  Saves ${Math.round(annualSavings).toLocaleString()}/yr
+                </span>
+              )}
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 12 }}>
+              <label style={{ fontSize: 12 }}>
+                Misroute Cost: <strong>${misrouteCost}</strong>
+                <input
+                  type="range"
+                  min="15"
+                  max="150"
+                  step="5"
+                  value={misrouteCost}
+                  onChange={(e) => setMisrouteCost(Number(e.target.value))}
+                  style={{ width: "100%" }}
+                />
+              </label>
+              <label style={{ fontSize: 12 }}>
+                Human Review: <strong>${reviewCost}</strong>
+                <input
+                  type="range"
+                  min="2"
+                  max="30"
+                  step="1"
+                  value={reviewCost}
+                  onChange={(e) => setReviewCost(Number(e.target.value))}
+                  style={{ width: "100%" }}
+                />
+              </label>
+              <label style={{ fontSize: 12 }}>
+                Annual Vol: <strong>{(annualVolume / 1000).toFixed(0)}k</strong>
+                <input
+                  type="range"
+                  min="20000"
+                  max="500000"
+                  step="20000"
+                  value={annualVolume}
+                  onChange={(e) => setAnnualVolume(Number(e.target.value))}
+                  style={{ width: "100%" }}
+                />
+              </label>
+            </div>
+            {bestRoi && (
+              <div style={{ fontSize: 13, color: "var(--ink-secondary)" }}>
+                Optimal confidence cutoff: <strong>{Math.round(bestRoi.threshold * 100)}%</strong>{" "}
+                (auto-route <strong>{(bestRoi.auto_route_rate * 100).toFixed(1)}%</strong>, escalate{" "}
+                <strong>{(bestRoi.abstention_rate * 100).toFixed(1)}%</strong>) → Expected cost{" "}
+                <strong>${bestRoi.costPerDoc.toFixed(2)}/complaint</strong> vs.{" "}
+                <strong>${naiveAutoCostPerDoc.toFixed(2)}</strong> naive auto-routing and{" "}
+                <strong>${reviewCost.toFixed(2)}</strong> full manual triage.
+              </div>
+            )}
+          </section>
+        </div>
+      )}
 
       <section className="panel">
         <div className="panel-header">

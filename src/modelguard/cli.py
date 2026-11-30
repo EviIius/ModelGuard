@@ -21,9 +21,11 @@ from modelguard.models.registry import (
     save_champion_bundle,
     train_and_benchmark_challengers,
 )
+from modelguard.models.remediation import run_v2_remediation_experiment
 from modelguard.monitoring.drift import run_temporal_drift_monitoring
 from modelguard.topics.emerging_themes import discover_emerging_themes
 from modelguard.validation.audit import run_perturbation_stress_tests, run_slice_audit
+from modelguard.validation.byo_audit import audit_predictions_file
 from modelguard.validation.governance import evaluate_governance_gates
 from modelguard.validation.report_generator import generate_validation_artifacts
 
@@ -47,7 +49,7 @@ def run_full_pipeline(
     offline_encoder: bool = False,
     log_mlflow: bool = True,
 ) -> dict[str, Any]:
-    """Execute the full end-to-end ModelGuard ingestion, training, validation, drift, and reporting pipeline."""
+    """Execute the full end-to-end ModelGuard ingestion, training, validation, drift, remediation, and reporting pipeline."""
     cfg = load_pipeline_config(config_path)
     policy = load_governance_policy(policy_path)
 
@@ -105,8 +107,7 @@ def run_full_pipeline(
         bundle=bundle,
     )
 
-    console.rule("[bold cyan]Stage 4: Emerging Theme Discovery & SR 11-7 Governance Decision")
-    # Reuse cached split embeddings (ordered by split) so we never double-encode narratives
+    console.rule("[bold cyan]Stage 4: Emerging Themes, v1->v2 Remediation & Governance Decision")
     ordered_dfs = [
         df[df["split"] == s].reset_index(drop=True)
         for s in ("train", "calibration", "test", "monitor")
@@ -121,6 +122,31 @@ def run_full_pipeline(
         topic_df, emb_all, n_topics=cfg.modeling.n_emerging_topics, seed=cfg.project.random_seed
     )
     joblib.dump(topic_index, Path(cfg.modeling.champion_dir) / "topic_index.joblib", compress=3)
+
+    remediation = run_v2_remediation_experiment(
+        df=df,
+        emb_train=emb_train,
+        emb_cal=emb_cal,
+        emb_test=emb_test,
+        emb_monitor=emb_monitor,
+        v1_bundle=bundle,
+        max_word=cfg.modeling.tfidf_max_features_word,
+        max_char=cfg.modeling.tfidf_max_features_char,
+        seed=cfg.project.random_seed,
+    )
+    aci = remediation["aci"]
+    console.print(
+        f"v2 ACI Conformal Recovery (2026 post-drift): "
+        f"[yellow]{aci['post_drift_2026_v1_coverage']:.1%}[/yellow] -> "
+        f"[bold green]{aci['post_drift_2026_v2_coverage']:.1%}[/bold green]"
+    )
+    if remediation["rolling_retrain"]["status"] == "evaluated":
+        rr = remediation["rolling_retrain"]
+        console.print(
+            f"v2 Rolling Retrain (2026-03..05 holdout): "
+            f"Macro-F1 {rr['v1_macro_f1']:.4f} -> [bold green]{rr['v2_macro_f1']:.4f}[/bold green] "
+            f"({rr['macro_f1_lift']:+.4f}) | Cov {rr['v1_conformal_coverage']:.1%} -> {rr['v2_conformal_coverage']:.1%}"
+        )
 
     cov_err = abs(
         model_summary["champion_conformal"]["empirical_coverage"]
@@ -148,6 +174,7 @@ def run_full_pipeline(
         "stress_test": stress_test,
         "drift": drift_report,
         "topics": topics,
+        "remediation": remediation,
         "governance": governance,
     }
     written = generate_validation_artifacts(
@@ -181,7 +208,7 @@ def ingest(
 @app.command()
 def train(
     config: str = typer.Option("configs/pipeline.yaml", help="Path to pipeline YAML"),
-    offline_encoder: bool = typer.Option(False, help="Use offline hashing encoder instead of BGE"),
+    offline_encoder: bool = typer.Option(False, help="Use offline hashing encoder instead of MiniLM"),
 ) -> None:
     """Train Champion & Challenger models from cached processed splits."""
     cfg = load_pipeline_config(config)
@@ -198,7 +225,7 @@ def train(
 def validate(
     config: str = typer.Option("configs/pipeline.yaml", help="Path to pipeline YAML"),
     policy: str = typer.Option("configs/governance_thresholds.yaml", help="Path to governance policy"),
-    offline_encoder: bool = typer.Option(False, help="Use offline hashing encoder instead of BGE"),
+    offline_encoder: bool = typer.Option(False, help="Use offline hashing encoder instead of MiniLM"),
 ) -> None:
     """Run SR 11-7 validation audit, drift replay, and report generation on saved Champion."""
     cfg = load_pipeline_config(config)
@@ -231,13 +258,50 @@ def validate(
 
 
 @app.command()
+def audit(
+    file: str = typer.Argument(..., help="Path to predictions CSV or Parquet file"),
+    target_col: str | None = typer.Option(None, help="Ground-truth target column name"),
+    date_col: str | None = typer.Option(None, help="Optional timestamp column for monthly drift"),
+    alpha: float = typer.Option(0.10, help="Conformal miscoverage level (default 0.10 -> 90% cov)"),
+    confidence_floor: float = typer.Option(0.55, help="Abstention confidence floor"),
+    policy: str = typer.Option("configs/governance_thresholds.yaml", help="SR 11-7 policy YAML"),
+    output_json: str | None = typer.Option(None, help="Optional path to save audit JSON"),
+) -> None:
+    """Audit ANY binary or multi-class classifier's predictions CSV/Parquet against SR 11-7 controls."""
+    import json
+
+    result = audit_predictions_file(
+        file_path=file,
+        target_col=target_col,
+        date_col=date_col,
+        alpha=alpha,
+        confidence_floor=confidence_floor,
+        policy_path=policy,
+    )
+    m = result["metrics"]
+    c = result["conformal"]
+    g = result["governance"]
+    console.rule(f"[bold cyan]ModelGuard BYO Audit — {result['dataset_name']}")
+    console.print(
+        f"Rows: {result['total_rows']:,} ({len(result['class_names'])} classes) | "
+        f"Macro-F1: [bold]{m['macro_f1']:.4f}[/bold] | "
+        f"ECE: {m['ece_before']:.4f} -> [bold green]{m['ece_after']:.4f}[/bold green] | "
+        f"Conformal Cov: [bold]{c['empirical_coverage']:.1%}[/bold] (set={c['avg_set_size']:.2f})"
+    )
+    console.print(f"Governance Verdict: [bold]{g['decision']} ({g['overall_rating']})[/bold]")
+    if output_json:
+        Path(output_json).write_text(json.dumps(result, indent=2), encoding="utf-8")
+        console.print(f"Saved audit JSON to [cyan]{output_json}[/cyan]")
+
+
+@app.command()
 def pipeline(
     config: str = typer.Option("configs/pipeline.yaml", help="Path to pipeline YAML"),
     policy: str = typer.Option("configs/governance_thresholds.yaml", help="Path to governance policy"),
     force_refresh: bool = typer.Option(False, help="Re-download raw CFPB data"),
-    offline_encoder: bool = typer.Option(False, help="Use offline hashing encoder instead of BGE"),
+    offline_encoder: bool = typer.Option(False, help="Use offline hashing encoder instead of MiniLM"),
 ) -> None:
-    """Run the full end-to-end ModelGuard pipeline (ingest -> train -> audit -> drift -> reports)."""
+    """Run the full end-to-end ModelGuard pipeline (ingest -> train -> audit -> drift -> remediation -> reports)."""
     run_full_pipeline(
         config_path=config,
         policy_path=policy,

@@ -1,6 +1,6 @@
 # ModelGuard — SR 11-7 Model Validation Report
 
-**Generated (UTC):** 2026-11-30 05:18 UTC
+**Generated (UTC):** 2026-11-30 06:52 UTC
 **Champion Model:** Hybrid Fusion (TF-IDF + MiniLM-L6-v2) (`hybrid_fusion`)
 **Governance Framework:** SR 11-7 / Internal MRM NLP Validation Standard (v1.0.0)
 **Overall Validation Decision:** **REJECTED_REMEDIATION_REQUIRED (RED)**
@@ -46,11 +46,11 @@
 
 | Model | Family | Macro-F1 | Weighted-F1 | Accuracy | ECE (Before → After) | Conformal Cov. | Avg Set Size | Latency P50 (ms) | Est. Cost / 1k |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Hybrid Fusion (TF-IDF + MiniLM-L6-v2)** | Lexical + Semantic Ensemble | 0.6308 | 0.8454 | 0.8567 | 0.0715 → 0.0278 | 0.881 | 1.05 | 10.14 | $0.0030 |
-| TF-IDF + Calibrated LinearSVC | Lexical Margin | 0.6303 | 0.8451 | 0.8575 | 0.0581 → 0.0339 | 0.888 | 1.06 | 9.15 | $0.0005 |
-| TF-IDF + Logistic Regression (Baseline) | Lexical Linear | 0.6217 | 0.8086 | 0.7950 | 0.0611 → 0.0503 | 0.853 | 1.14 | 3.94 | $0.0005 |
-| MiniLM-L6-v2 Embeddings + Logistic Regression | Semantic Linear | 0.5788 | 0.7816 | 0.7483 | 0.0496 → 0.0496 | 0.885 | 1.53 | 0.23 | $0.0030 |
-| MiniLM-L6-v2 Embeddings + LightGBM | Semantic GBDT | 0.5707 | 0.8292 | 0.8442 | 0.1121 → 0.0321 | 0.867 | 1.06 | 1.54 | $0.0030 |
+| **Hybrid Fusion (TF-IDF + MiniLM-L6-v2)** | Lexical + Semantic Ensemble | 0.6308 | 0.8454 | 0.8567 | 0.0715 → 0.0278 | 0.881 | 1.05 | 9.61 | $0.0030 |
+| TF-IDF + Calibrated LinearSVC | Lexical Margin | 0.6303 | 0.8451 | 0.8575 | 0.0581 → 0.0339 | 0.888 | 1.06 | 9.51 | $0.0005 |
+| TF-IDF + Logistic Regression (Baseline) | Lexical Linear | 0.6217 | 0.8086 | 0.7950 | 0.0611 → 0.0503 | 0.853 | 1.14 | 3.98 | $0.0005 |
+| MiniLM-L6-v2 Embeddings + Logistic Regression | Semantic Linear | 0.5788 | 0.7816 | 0.7483 | 0.0496 → 0.0496 | 0.885 | 1.53 | 0.22 | $0.0030 |
+| MiniLM-L6-v2 Embeddings + LightGBM | Semantic GBDT | 0.5707 | 0.8292 | 0.8442 | 0.1121 → 0.0321 | 0.867 | 1.06 | 1.44 | $0.0030 |
 
 
 *Optional Zero-Shot LLM Challenger:* Skipped (`Set MODELGUARD_LLM_API_URL (OpenAI-compatible or Ollama) to run live LLM challenger benchmark.`).
@@ -114,9 +114,22 @@
 | Late / Payment / Payments | Credit Reporting | 5.87% | 3.95% | -1.91pp | **DECLINING** |
 
 
+
 ---
 
-## 7. Known Limitations & Responsible-AI Safeguards
+## 7. v1 → v2 Remediation Proof (Adaptive Conformal Inference & Out-of-Cycle Rolling Retrain)
+
+- **Adaptive Conformal Inference (ACI, $\gamma=0.15$):** Updating the conformal quantile online across monthly feedback windows recovered post-drift 2026 empirical coverage from **`59.9%`** (v1 static) to **`90.2%`** (v2 ACI, nominal `90%`).
+- **Out-of-Cycle Rolling Retrain (`2024-07 → 2026-01`, evaluated on `2026-03 → 2026-05`, n=600):**
+  - Macro-F1: `0.5733` → **`0.7158`** (`+0.1425`)
+  - Accuracy: `52.33%` → **`74.50%`** (`+22.17pp`)
+  - Conformal Coverage: `60.7%` → **`90.5%`**
+
+
+
+---
+
+## 8. Known Limitations & Responsible-AI Safeguards
 
 1. **CFPB Selection Bias (Critical):** Per CFPB documentation, the Consumer Complaint Database is *not* a representative statistical sample of all U.S. consumer financial experiences. Outputs must never be presented as measuring population-level harm prevalence.
 2. **Narrative Consent Bias:** Only complaints where consumers opted in to publish narratives are modeled; non-narrative complaints may exhibit different product distributions.

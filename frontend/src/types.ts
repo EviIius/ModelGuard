@@ -132,6 +132,59 @@ export interface EmergingTopic {
   representative_snippet: string;
 }
 
+export interface RemediationSummary {
+  aci: {
+    nominal_coverage: number;
+    gamma: number;
+    overall_v1_static_coverage: number;
+    overall_v2_aci_coverage: number;
+    post_drift_2026_v1_coverage: number;
+    post_drift_2026_v2_coverage: number;
+    v1_avg_set_size: number;
+    v2_avg_set_size: number;
+    monthly_series: {
+      year_month: string;
+      count: number;
+      v1_static_coverage: number;
+      v2_aci_coverage: number;
+      v1_avg_set_size: number;
+      v2_avg_set_size: number;
+      aci_alpha_t: number;
+    }[];
+  };
+  rolling_retrain: {
+    status: string;
+    retrain_window?: string;
+    recalibration_window?: string;
+    holdout_window?: string;
+    holdout_rows?: number;
+    v1_macro_f1?: number;
+    v2_macro_f1?: number;
+    macro_f1_lift?: number;
+    v1_accuracy?: number;
+    v2_accuracy?: number;
+    accuracy_lift?: number;
+    v1_ece?: number;
+    v2_ece?: number;
+    v1_conformal_coverage?: number;
+    v2_conformal_coverage?: number;
+    per_class_lift?: {
+      product: string;
+      v1_f1: number;
+      v2_f1: number;
+      delta: number;
+      support: number;
+    }[];
+  };
+  roi_curve: {
+    threshold: number;
+    auto_route_rate: number;
+    abstention_rate: number;
+    auto_error_rate: number;
+    default_cost_per_doc: number;
+  }[];
+}
+
 export interface ValidationBundle {
   generated_at: string;
   project: {
@@ -221,6 +274,7 @@ export interface ValidationBundle {
     alerts: DriftAlert[];
   };
   topics: EmergingTopic[];
+  remediation?: RemediationSummary;
   governance: GovernanceSummary;
   reports_markdown?: {
     validation_report: string;

@@ -16,7 +16,7 @@ export async function fetchValidationBundle(): Promise<LoadedBundle> {
     // Fall through to static snapshot for portfolio / GitHub Pages hosting
   }
 
-  const staticRes = await fetch("/validation_bundle.json");
+  const staticRes = await fetch("./validation_bundle.json");
   if (!staticRes.ok) {
     throw new Error(
       "Could not load validation bundle from /api/validation/summary or /validation_bundle.json"

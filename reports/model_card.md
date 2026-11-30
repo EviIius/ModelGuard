@@ -3,7 +3,7 @@
 ## Model Details
 - **Model Name:** Hybrid Fusion (TF-IDF + MiniLM-L6-v2) (`hybrid_fusion`)
 - **Version:** 0.1.0
-- **Generated (UTC):** 2026-11-30 05:18 UTC
+- **Generated (UTC):** 2026-11-30 06:52 UTC
 - **Governance Status:** **REJECTED_REMEDIATION_REQUIRED (RED)**
 - **Task:** Multi-class consumer financial complaint routing across 7 canonical product categories with conformal abstention and OOD gating.
 

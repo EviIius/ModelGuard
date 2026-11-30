@@ -229,10 +229,14 @@ describe("ModelGuard Console", () => {
 
     expect(screen.getByText(/Hybrid Fusion \(TF-IDF \+ BGE-small\)/i)).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole("button", { name: /Audit Your Own Data \(CSV\)/i }));
+    expect(screen.getByText(/Bring-Your-Own-Data SR 11-7 Validation Workbench/i)).toBeInTheDocument();
+    expect(screen.getByText(/BYO Audit Verdict/i)).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("button", { name: /Live Triage Sandbox/i }));
     expect(screen.getByText(/Live Complaint Triage/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Drift & Emerging Themes/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Drift & ACI Recovery/i }));
     expect(screen.getByText(/Emerging Complaint Themes/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Slice Audit & Model Card/i }));

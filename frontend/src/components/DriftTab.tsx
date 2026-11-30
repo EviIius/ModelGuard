@@ -16,7 +16,15 @@ interface Props {
 }
 
 export function DriftTab({ bundle }: Props) {
-  const { drift, topics, modeling } = bundle;
+  const { drift, topics, modeling, remediation } = bundle;
+
+  const aciMap = new Map(
+    (remediation?.aci.monthly_series ?? []).map((m) => [m.year_month, m.v2_aci_coverage])
+  );
+  const mergedSeries = drift.monthly_series.map((m) => ({
+    ...m,
+    v2_aci_coverage: aciMap.get(m.year_month) ?? null,
+  }));
 
   return (
     <div className="section-stack">
@@ -49,16 +57,16 @@ export function DriftTab({ bundle }: Props) {
         <section className="panel">
           <div className="panel-header">
             <div>
-              <h2 className="panel-title">Rolling Macro-F1 & Conformal Coverage</h2>
+              <h2 className="panel-title">Rolling Macro-F1 &amp; Conformal Recovery (v1 vs v2 ACI)</h2>
               <p className="panel-desc">
-                Tracks real-world model discrimination and whether empirical conformal coverage
-                holds under temporal shift.
+                Shows v1 static coverage breaking under Jan 2026 drift while v2 Adaptive Conformal
+                Inference (ACI) dynamically restores coverage toward 90%.
               </p>
             </div>
           </div>
           <div style={{ width: "100%", height: 280 }}>
             <ResponsiveContainer>
-              <LineChart data={drift.monthly_series} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
+              <LineChart data={mergedSeries} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2dfd5" />
                 <XAxis dataKey="year_month" tick={{ fontSize: 11 }} />
                 <YAxis domain={[0.35, 1.0]} tickFormatter={(v) => `${Math.round(v * 100)}%`} tick={{ fontSize: 11 }} />
@@ -68,24 +76,35 @@ export function DriftTab({ bundle }: Props) {
                   y={modeling.champion_conformal.nominal_coverage}
                   stroke="#94a3b8"
                   strokeDasharray="4 4"
-                  label={{ value: "Nominal Coverage", fontSize: 11, fill: "#64748b" }}
+                  label={{ value: "Nominal 90%", fontSize: 11, fill: "#64748b" }}
                 />
                 <Line
                   type="monotone"
                   dataKey="macro_f1"
                   name="Monthly Macro-F1"
-                  stroke="#0f5c58"
-                  strokeWidth={2.5}
+                  stroke="#64748b"
+                  strokeWidth={1.8}
+                  strokeDasharray="3 3"
                   isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
                   dataKey="conformal_coverage"
-                  name="Conformal Coverage"
-                  stroke="#1e3a5f"
+                  name="v1 Static Coverage"
+                  stroke="#b42318"
                   strokeWidth={2}
                   isAnimationActive={false}
                 />
+                {remediation && (
+                  <Line
+                    type="monotone"
+                    dataKey="v2_aci_coverage"
+                    name="v2 Adaptive Conformal (ACI)"
+                    stroke="#0f5c58"
+                    strokeWidth={2.6}
+                    isAnimationActive={false}
+                  />
+                )}
               </LineChart>
             </ResponsiveContainer>
           </div>

@@ -106,9 +106,23 @@ VALIDATION_REPORT_TEMPLATE = Template(
 | {{ topic.label }} | {{ topic.dominant_product }} | {{ topic.reference_share_pct }}% | {{ topic.monitor_share_pct }}% | {{ "%+.2f"|format(topic.growth_pp) }}pp | **{{ topic.status }}** |
 {% endfor %}
 
+{% if remediation %}
 ---
 
-## 7. Known Limitations & Responsible-AI Safeguards
+## 7. v1 → v2 Remediation Proof (Adaptive Conformal Inference & Out-of-Cycle Rolling Retrain)
+
+- **Adaptive Conformal Inference (ACI, $\gamma={{ remediation.aci.gamma }}$):** Updating the conformal quantile online across monthly feedback windows recovered post-drift 2026 empirical coverage from **`{{ "%.1f"|format(remediation.aci.post_drift_2026_v1_coverage * 100) }}%`** (v1 static) to **`{{ "%.1f"|format(remediation.aci.post_drift_2026_v2_coverage * 100) }}%`** (v2 ACI, nominal `{{ "%.0f"|format(remediation.aci.nominal_coverage * 100) }}%`).
+{% if remediation.rolling_retrain.status == "evaluated" -%}
+- **Out-of-Cycle Rolling Retrain (`{{ remediation.rolling_retrain.retrain_window }}`, evaluated on `{{ remediation.rolling_retrain.holdout_window }}`, n={{ remediation.rolling_retrain.holdout_rows }}):**
+  - Macro-F1: `{{ remediation.rolling_retrain.v1_macro_f1 }}` → **`{{ remediation.rolling_retrain.v2_macro_f1 }}`** (`{{ "%+.4f"|format(remediation.rolling_retrain.macro_f1_lift) }}`)
+  - Accuracy: `{{ "%.2f"|format(remediation.rolling_retrain.v1_accuracy * 100) }}%` → **`{{ "%.2f"|format(remediation.rolling_retrain.v2_accuracy * 100) }}%`** (`{{ "%+.2f"|format(remediation.rolling_retrain.accuracy_lift * 100) }}pp`)
+  - Conformal Coverage: `{{ "%.1f"|format(remediation.rolling_retrain.v1_conformal_coverage * 100) }}%` → **`{{ "%.1f"|format(remediation.rolling_retrain.v2_conformal_coverage * 100) }}%`**
+{% endif %}
+{% endif %}
+
+---
+
+## 8. Known Limitations & Responsible-AI Safeguards
 
 1. **CFPB Selection Bias (Critical):** Per CFPB documentation, the Consumer Complaint Database is *not* a representative statistical sample of all U.S. consumer financial experiences. Outputs must never be presented as measuring population-level harm prevalence.
 2. **Narrative Consent Bias:** Only complaints where consumers opted in to publish narratives are modeled; non-narrative complaints may exhibit different product distributions.

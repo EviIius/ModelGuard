@@ -11,7 +11,7 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -228,6 +228,29 @@ def create_app(service: ModelGuardService | None = None) -> FastAPI:
                 detail=f"Unknown report `{report_name}`. Available: {list(reports.keys())}",
             )
         return {"report_name": report_name, "markdown": reports[report_name]}
+
+    @app.post("/api/audit/csv")
+    async def audit_uploaded_csv(
+        file: UploadFile = File(...),
+        alpha: float = 0.10,
+        confidence_floor: float = 0.55,
+    ) -> dict[str, Any]:
+        """Run universal SR 11-7 calibration, conformal, slice, and drift audit on any uploaded CSV."""
+        import io
+
+        from modelguard.validation.byo_audit import audit_predictions_dataframe
+
+        raw_bytes = await file.read()
+        try:
+            df_in = pd.read_csv(io.BytesIO(raw_bytes))
+            return audit_predictions_dataframe(
+                df=df_in,
+                dataset_name=file.filename or "uploaded_predictions.csv",
+                alpha=alpha,
+                confidence_floor=confidence_floor,
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     # Serve compiled React frontend when present (e.g. production Docker container)
     frontend_dist = Path(os.getenv("MODELGUARD_FRONTEND_DIST", "frontend/dist"))

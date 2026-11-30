@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { Activity, FileCheck2, Scale, ShieldCheck } from "lucide-react";
+import { Activity, FileCheck2, Scale, ShieldCheck, Upload } from "lucide-react";
 import { fetchValidationBundle, type LoadedBundle } from "./api";
 import { AuditTab } from "./components/AuditTab";
+import { ByoAuditTab } from "./components/ByoAuditTab";
 import { DriftTab } from "./components/DriftTab";
 import { ScorecardTab } from "./components/ScorecardTab";
 import { TriageTab } from "./components/TriageTab";
 
-type TabId = "scorecard" | "triage" | "drift" | "audit";
+type TabId = "scorecard" | "byo" | "triage" | "drift" | "audit";
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>("scorecard");
@@ -35,17 +36,17 @@ export function App() {
             <div>
               <h1 className="brand-title">ModelGuard</h1>
               <p className="brand-subtitle">
-                Financial Complaint NLP, Split Conformal Abstention &amp; SR 11-7 Model Risk
-                Validation Console
+                Universal SR 11-7 ML Validation Workbench · Conformal Abstention, Drift &amp; CFPB
+                NLP Flagship
               </p>
             </div>
             {loaded && (
               <div className="meta-strip">
                 <span className={`pill ${loaded.bundle.governance.overall_rating}`}>
-                  SR 11-7: {loaded.bundle.governance.overall_rating}
+                  CFPB v1: {loaded.bundle.governance.overall_rating}
                 </span>
                 <span className="meta-tag">
-                  {loaded.source === "live_api" ? "Live FastAPI" : "Static Snapshot"} ·{" "}
+                  {loaded.source === "live_api" ? "Live FastAPI" : "Static / Browser Mode"} ·{" "}
                   {loaded.bundle.generated_at}
                 </span>
               </div>
@@ -60,7 +61,16 @@ export function App() {
               onClick={() => setActiveTab("scorecard")}
             >
               <ShieldCheck size={16} />
-              Scorecard &amp; Challengers
+              Scorecard &amp; v2 ROI
+            </button>
+            <button
+              type="button"
+              id="tab-byo"
+              className={`tab-btn ${activeTab === "byo" ? "active" : ""}`}
+              onClick={() => setActiveTab("byo")}
+            >
+              <Upload size={16} />
+              Audit Your Own Data (CSV)
             </button>
             <button
               type="button"
@@ -78,7 +88,7 @@ export function App() {
               onClick={() => setActiveTab("drift")}
             >
               <Activity size={16} />
-              Drift &amp; Emerging Themes
+              Drift &amp; ACI Recovery
             </button>
             <button
               type="button"
@@ -94,7 +104,7 @@ export function App() {
       </header>
 
       <main className="main-content">
-        {error && (
+        {error && activeTab !== "byo" && (
           <div className="verdict-banner RED">
             <div>
               <div className="verdict-title">Validation Bundle Unavailable</div>
@@ -103,7 +113,7 @@ export function App() {
           </div>
         )}
 
-        {!loaded && !error && (
+        {!loaded && !error && activeTab !== "byo" && (
           <div className="panel">
             <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
               Loading SR 11-7 validation bundle and monitoring telemetry...
@@ -112,6 +122,7 @@ export function App() {
         )}
 
         {loaded && activeTab === "scorecard" && <ScorecardTab bundle={loaded.bundle} />}
+        {activeTab === "byo" && <ByoAuditTab />}
         {loaded && activeTab === "triage" && <TriageTab sourceMode={loaded.source} />}
         {loaded && activeTab === "drift" && <DriftTab bundle={loaded.bundle} />}
         {loaded && activeTab === "audit" && <AuditTab bundle={loaded.bundle} />}
